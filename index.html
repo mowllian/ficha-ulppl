@@ -199,7 +199,7 @@ a.player .pl-foot { font-size: 12px; opacity: .75; }
   <header class="top">
     <div class="brand">
       <h1>UL<span>/</span>PPL</h1>
-      <p>Feito por mowllian, para mowllian · inspirado em Jeff Nippard e Jeremy Ethier</p>
+      <p>Feito por mowllian para Danilo Mowllian · inspirado em Jeff Nippard e Jeremy Ethier</p>
     </div>
     <div class="top-actions">
       <span class="sync" id="sync"></span>
@@ -254,91 +254,97 @@ a.player .pl-foot { font-size: 12px; opacity: .75; }
 
   const JEFF = 'Jeff Nippard', JER = 'Jeremy Ethier';
   // v: [videoId, início em segundos, rótulo, autor]   mw: [slug MuscleWiki, rótulo]
+  // Dia de pernas do "treino de 1 ano" do Jeff (hRZ5MM6gmlE), usado na terça e repetido na sexta.
+  // lean = true: abdutora com tronco inclinado (variação de ângulo que o Jeff sugere alternar).
+  const legDay = (p, lean) => [
+    { id: `${p}-1`, name: 'Cadeira Flexora (opcional: Mesa Flexora)', sets: 3, reps: '8–10', rest: '90s', restS: 90,
+      mp: 'Isquiotibiais', ms: 'Gastrocnêmio; sartório (mais na mesa)',
+      steps: ['Trave bem o apoio sobre as coxas e incline o tronco levemente à frente para alongar mais os posteriores.', 'Flexione os joelhos até o fim do curso sem tirar o quadril do banco; segure firme nas alças.', 'Controle a volta por 2–3s. Na última série, quando não completar mais, continue com parciais na parte alongada.'],
+      cue: 'Primeiro exercício do dia: aquece os joelhos para o agachamento. Sentado deu ~1,6× mais crescimento de posterior que deitado (Maeo et al., 2021). A mesa fica como opção para variar.',
+      v: [['hRZ5MM6gmlE', 16, 'Treino de 1 ano · Flexora (sentado x deitado)', JEFF], ['0a_fVS2s4Ho', 212, 'Isquiotibiais · Flexão de joelho', JEFF]],
+      mw: [['machine-seated-leg-curl', 'Cadeira flexora'], ['machine-hamstring-curl', 'Mesa flexora (opcional)']] },
+    { id: `${p}-2`, name: 'Agachamento Pendular (ou Hack)', sets: 3, reps: '6–8', rest: '3 min', restS: 180,
+      mp: 'Quadríceps', ms: 'Glúteo máximo, adutores',
+      steps: ['Costas firmes no encosto; no hack, pés mais para trás para dar mais ênfase ao quadríceps.', 'Desça o mais fundo que conseguir com conforto, sem cortar a amplitude.', 'Deixe 1–2 reps na reserva nas primeiras séries; na última vá até a falha e solte nos pinos de segurança.'],
+      cue: 'Embaixo é o ponto mais difícil e onde o quadríceps mais trabalha: não corte a descida.',
+      v: [['hRZ5MM6gmlE', 150, 'Treino de 1 ano · Agachamento pendular', JEFF], ['kIXcoivzGf8', 307, 'Ranking de quadríceps · Pendular', JEFF], ['kIXcoivzGf8', 276, 'Ranking de quadríceps · Hack', JEFF]],
+      mw: [['machine-hack-squat', 'Hack squat']] },
+    { id: `${p}-3`, name: 'Levantamento Terra Romeno (RDL)', sets: 3, reps: '6–8', rest: '2–3 min', restS: 150,
+      mp: 'Isquiotibiais, glúteo máximo', ms: 'Eretores da espinha, antebraços',
+      steps: ['Empurre o glúteo para trás: é dobradiça de quadril, não agachamento.', 'Joelhos levemente flexionados sem ir à frente; a barra sobe e desce em linha reta sobre o meio do pé, rente ao corpo.', 'Desça só até onde mantém a lombar neutra (o Jeff para logo abaixo do joelho). Use straps se a pegada limitar.'],
+      cue: 'Glúteo para trás e coluna neutra. Não busque amplitude arredondando as costas.',
+      v: [['hRZ5MM6gmlE', 302, 'Treino de 1 ano · RDL', JEFF], ['_oyxCn2iSjU', 0, 'Como fazer o RDL', JEFF]],
+      mw: [['barbell-romanian-deadlift', 'Stiff/RDL']] },
+    { id: `${p}-4`, name: 'Cadeira Extensora', sets: 2, reps: '8–10', rest: '90s', restS: 90,
+      mp: 'Quadríceps (reto femoral)', ms: 'Vastos lateral, medial e intermédio',
+      steps: ['Encosto o mais reclinado possível: alonga o reto femoral.', 'Puxe as alças com força (ou use um cinto) para o quadril não sair do banco.', 'Suba até o topo; opcional: descida de 3s para usar menos carga e poupar o joelho.'],
+      cue: 'Uma ou duas séries bem duras bastam. Se o quadril levanta, você perde tensão.',
+      v: [['hRZ5MM6gmlE', 403, 'Treino de 1 ano · Cadeira extensora', JEFF], ['ljO4jkwv8wQ', 0, 'Extensora com técnica perfeita', JEFF]],
+      mw: [['machine-leg-extension', 'Extensora']] },
+    { id: `${p}-5`, name: lean ? 'Cadeira Abdutora (tronco inclinado)' : 'Cadeira Abdutora (quadril estendido)', sets: 2, reps: '10–12', rest: '60–90s', restS: 75,
+      mp: lean ? 'Glúteo máximo e médio' : 'Glúteo médio (fibras superiores)', ms: 'Glúteo mínimo, tensor da fáscia lata',
+      steps: lean
+        ? ['Incline o tronco à frente segurando na máquina: ênfase maior no glúteo máximo.', 'Abra os joelhos até o máximo e segure 1s.', 'Controle a volta e vá até a falha; use pino extra se a pilha acabar.']
+        : ['Tronco apoiado e quadril estendido (reto no encosto): ênfase no glúteo médio.', 'Abra os joelhos até o máximo e segure 1s.', 'Controle a volta e vá até a falha; use pino extra se a pilha acabar.'],
+      cue: lean ? 'Ângulo diferente do de terça: o Jeff recomenda alternar a posição do quadril.' : 'Não é exercício de “bomba”: se não precisar ficar sentado uns segundos depois, foi leve.',
+      v: [['hRZ5MM6gmlE', 549, 'Treino de 1 ano · Cadeira abdutora', JEFF], ['3ryh7PNhz3E', 500, 'Ranking de glúteos · Abdutora', JEFF]],
+      mw: [['machine-hip-abduction', 'Abdutora']] },
+    { id: `${p}-6`, name: 'Panturrilha em Pé (perna estendida)', sets: 3, reps: '8–10', rest: '60–90s', restS: 75,
+      mp: 'Gastrocnêmio', ms: 'Sóleo',
+      steps: ['Joelhos estendidos; gire sobre a planta do pé, sem precisar subir até a ponta.', 'Desça fundo no alongamento em toda repetição, sem quicar.', 'No fim da última série, fique 30s parado no alongamento embaixo.'],
+      cue: 'O erro mais comum é amplitude curta e quicada. O alongamento embaixo é o que faz crescer.',
+      v: [['hRZ5MM6gmlE', 651, 'Treino de 1 ano · Panturrilha', JEFF], ['21inrjhoFkQ', 236, 'Panturrilhas · Elevação', JEFF]],
+      mw: [['machine-standing-calf-raises', 'Panturrilha em pé']] }
+  ];
+
   const DAYS = [
-    { id: 'seg', short: 'SEG', split: 'UPPER', color: '--p-blue', title: 'Upper — Superior', badge: 'SEGUNDA-FEIRA', sub: 'Peito, costas, ombros e braços · remada inspirada no Jeremy Ethier no lugar da Pendlay',
+    { id: 'seg', short: 'SEG', split: 'UPPER', color: '--p-blue', title: 'Upper — Superior', badge: 'SEGUNDA-FEIRA', sub: 'Treino de superiores de 1 ano do Jeff · remada inspirada no Jeremy Ethier no lugar da Pendlay',
       ex: [
-        { id: 'seg-1', name: 'Supino Inclinado com Barra', sets: 3, reps: '6–8', rest: '3 min', restS: 180,
-          mp: 'Peitoral superior (clavicular)', ms: 'Deltoide anterior, tríceps',
-          steps: ['Ajuste o banco entre 30° e 45° e firme os pés no chão com leve arco torácico.', 'Desça a barra de forma controlada (2–3s) até tocar a parte superior do peito.', 'Faça uma pausa de 1 segundo embaixo sem quicar e empurre de forma explosiva.'],
-          cue: 'Pausa de 1s com a barra próxima ao peito.',
-          v: [['fGm-ef-4PVk', 153, 'Ranking de peito · Supino inclinado', JEFF], ['-iWjdKWNpNg', 0, 'Peitoral superior em 4 passos', JEFF]],
+        { id: 'seg-1', name: 'Supino Inclinado com Barra (45°)', sets: 3, reps: '6–8', rest: '3 min', restS: 180,
+          mp: 'Peitoral superior (clavicular)', ms: 'Peitoral médio/inferior, deltoide anterior, tríceps',
+          steps: ['Banco a ~45°; pegada um pouco mais fechada que o normal para ganhar amplitude.', 'Desça controlado e faça uma leve pausa no peito, sem quicar.', 'Empurre para cima e levemente para trás. Última série até a falha, com os pinos de segurança.'],
+          cue: 'Sem quicar: progressão só vale se a técnica for igual toda semana.',
+          v: [['928aRhhPP8I', 31, 'Treino de 1 ano · Supino inclinado', JEFF], ['fGm-ef-4PVk', 153, 'Ranking de peito · Supino inclinado', JEFF]],
           mw: [['barbell-incline-bench-press', 'Supino inclinado']] },
-        { id: 'seg-2', name: 'Barra Fixa Pegada Aberta (ou Puxada Alta)', sets: 3, reps: '8–10', rest: '2 min', restS: 120,
-          mp: 'Latíssimo do dorso (largura)', ms: 'Redondo maior, bíceps, trapézio inferior',
-          steps: ['Segure a barra ~1,5x a largura dos ombros com o peito levemente aberto.', 'Puxe os cotovelos para baixo em direção ao quadril até o queixo passar a barra.', 'Controle a descida por 2–3s até estender totalmente os ombros no topo.'],
-          cue: 'Pegada ~1,5x a largura dos ombros; descida lenta de 2 a 3s.',
-          v: [['jLvqKgW-_G8', 166, 'Ranking de costas · Barra fixa aberta', JEFF], ['jLvqKgW-_G8', 218, 'Ranking de costas · Puxada aberta', JEFF], ['Hdc7Mw6BIEE', 0, 'Técnica da barra fixa', JEFF]],
+        { id: 'seg-2', name: 'Crucifixo Sentado na Polia (ou Peck Deck)', sets: 2, reps: '8–10', rest: '60–90s', restS: 75,
+          mp: 'Peitoral maior', ms: 'Deltoide anterior',
+          steps: ['Banco bem à frente da polia; segure as alças junto ao peito e sente devagar para não ser puxado.', 'Abra num arco amplo, o mais fundo que o ombro permitir, cotovelos altos.', 'Feche pensando em juntar os cotovelos, não só as mãos, como quem abraça uma árvore.'],
+          cue: 'Cotovelos altos o tempo todo. Sentado é mais estável que em pé.',
+          v: [['928aRhhPP8I', 164, 'Treino de 1 ano · Crucifixo sentado na polia', JEFF], ['fGm-ef-4PVk', 649, 'Ranking de peito · Crucifixo sentado na polia', JEFF]],
+          mw: [['cable-pec-fly', 'Crucifixo na polia'], ['machine-pec-fly', 'Peck deck']] },
+        { id: 'seg-3', name: 'Barra Fixa com Carga (ou Puxada)', sets: 3, reps: '6–10', rest: '2–3 min', restS: 150,
+          mp: 'Latíssimo do dorso', ms: 'Trapézio médio, romboides, bíceps, braquial',
+          steps: ['Pegada entre pronada e neutra; use straps ou magnésio para a pegada não limitar.', 'Pense em levar o peito à barra, puxando os cotovelos para baixo e para dentro.', 'Desça controlado. Sem barra com carga ainda? Use assistida ou só a negativa.'],
+          cue: 'Os braços são só ganchos. Aumente a carga ao longo das semanas, não precisa “sentir” o dorsal.',
+          v: [['928aRhhPP8I', 253, 'Treino de 1 ano · Barra fixa com carga', JEFF], ['jLvqKgW-_G8', 166, 'Ranking de costas · Barra fixa', JEFF]],
           mw: [['pull-ups', 'Barra fixa'], ['machine-pulldown', 'Puxada']] },
-        { id: 'seg-3', name: 'Remada Baixa-para-Alta na Polia, Pegada Aberta', by: JER, sets: 3, reps: '8–12', rest: '2 min', restS: 120,
+        { id: 'seg-4', name: 'Elevação Lateral na Polia Alta', sets: 3, reps: '8–10', rest: '60–90s', restS: 75,
+          mp: 'Deltoide lateral', ms: 'Supraespinal',
+          steps: ['Polia um pouco mais alta e cabo cruzando à frente do corpo: a tensão máxima fica no alongamento.', 'Leve o braço para fora, não para cima, sem encolher o trapézio.', 'Controle a volta cruzando o corpo para ganhar amplitude.'],
+          cue: '“Para fora, não para cima.” Última série até a falha.',
+          v: [['928aRhhPP8I', 414, 'Treino de 1 ano · Elevação lateral na polia', JEFF], ['SgyUoY0IZ7A', 477, 'Ranking de ombros · Elevação lateral na polia', JEFF]],
+          mw: [['cable-low-single-arm-lateral-raise', 'Elevação lateral na polia']] },
+        { id: 'seg-5', name: 'Remada Baixa-para-Alta na Polia, Pegada Aberta', by: JER, sets: 3, reps: '8–12', rest: '2 min', restS: 120,
           mp: 'Trapézio médio/inferior, romboides', ms: 'Deltoide posterior, latíssimo',
           steps: ['Use barra reta/aberta na polia baixa e trave o tronco sem balançar a lombar.', 'Puxe em direção ao esterno mantendo os cotovelos abertos em ângulo de ~45°–60°.', 'Esmague as escápulas atrás por 1s e controle a volta até alongar bem o meio das costas.'],
-          cue: 'Substitui a Pendlay Row. Puxe em direção ao esterno com cotovelos a ~45°–60°.',
-          v: [['JdjJC6eIk44', 0, 'Os 2 exercícios da parte superior das costas', JER], ['jLvqKgW-_G8', 577, 'Ranking de costas · Remada aberta na polia', JEFF]],
+          cue: 'Substitui a Pendlay com déficit do Jeff. Puxe em direção ao esterno com cotovelos a ~45°–60°.',
+          v: [['JdjJC6eIk44', 0, 'Os 2 exercícios da parte superior das costas', JER], ['928aRhhPP8I', 556, 'Treino de 1 ano · Pendlay com déficit (original)', JEFF]],
           mw: [['machine-seated-cable-row', 'Remada sentada']] },
-        { id: 'seg-4', name: 'Elevação Lateral na Polia', sets: 3, reps: '8–10', rest: '60–90s', restS: 75,
-          mp: 'Deltoide lateral', ms: 'Trapézio superior, supraespinal',
-          steps: ['Posicione a polia na altura do punho e segure o cabo passando à frente ou atrás do corpo.', 'Eleve o braço no plano escapular (~30° à frente) até a linha do ombro sem girar o tronco.', 'Controle a descida resistindo à tensão máxima do cabo na posição alongada.'],
-          cue: 'Polia na altura do punho; foco na porção alongada, sem impulso.',
-          v: [['SgyUoY0IZ7A', 477, 'Ranking de ombros · Elevação lateral na polia', JEFF], ['v_ZkxWzYnMc', 0, 'Deltoide lateral: treino ideal', JEFF]],
-          mw: [['cable-low-single-arm-lateral-raise', 'Elevação lateral na polia']] },
-        { id: 'seg-5', name: 'Crucifixo na Polia (ou Peck Deck)', sets: 2, reps: '8–10', rest: '60–90s', restS: 75,
-          mp: 'Peitoral maior', ms: 'Deltoide anterior',
-          steps: ['Dê um passo à frente mantendo cotovelos semiflexionados e fixos durante toda a série.', 'Abra os braços até sentir um alongamento profundo e confortável no peito.', 'Aproxime os braços à frente contraindo o peitoral por 1 segundo.'],
-          cue: 'Abra bem os braços para alongar fundo o peitoral.',
-          v: [['fGm-ef-4PVk', 614, 'Ranking de peito · Crossover na polia', JEFF], ['fGm-ef-4PVk', 669, 'Ranking de peito · Peck deck', JEFF]],
-          mw: [['cable-pec-fly', 'Crucifixo na polia'], ['machine-pec-fly', 'Peck deck']] },
         { id: 'seg-6', name: 'Tríceps Francês na Polia', sets: 2, reps: '8–10', rest: '60–90s', restS: 75,
-          mp: 'Tríceps (cabeça longa)', ms: 'Cabeças lateral e medial',
-          steps: ['Com a polia baixa/média atrás do corpo, incline levemente o tronco à frente e aponte os cotovelos para cima.', 'Deixe o peso alongar o tríceps atrás da cabeça com pausa de 0,5–1s na base.', 'Estenda completamente os cotovelos mantendo os braços estáveis.'],
-          cue: 'Pausa opcional de 0,5 a 1s no alongamento atrás da cabeça.',
-          v: [['OpRMRhr0Ycc', 193, 'Ranking de tríceps · Extensão acima da cabeça', JEFF]],
+          mp: 'Tríceps (as três cabeças)', ms: 'Ênfase na cabeça longa',
+          steps: ['Polia mais alta; agache embaixo do cabo e use as pernas para chegar à posição, depois dê 1–2 passos à frente.', 'Cotovelos apontando para cima; deixe o peso alongar o tríceps atrás da cabeça.', 'Estenda completamente os cotovelos mantendo os braços estáveis.'],
+          cue: 'Cresceu ~40% mais que o tríceps na polia (pushdown) no estudo citado pelo Jeff.',
+          v: [['928aRhhPP8I', 657, 'Treino de 1 ano · Tríceps francês na polia', JEFF], ['OpRMRhr0Ycc', 193, 'Ranking de tríceps · Extensão acima da cabeça', JEFF]],
           mw: [['cable-rope-overhead-tricep-extension', 'Francês na polia']] },
         { id: 'seg-7', name: 'Rosca Bayesian na Polia', sets: 2, reps: '8–10', rest: '60–90s', restS: 75,
           mp: 'Bíceps (cabeça longa)', ms: 'Braquial, braquiorradial',
-          steps: ['Polia baixa; dê um passo à frente para o braço ficar estendido atrás do tronco.', 'Mantenha o cotovelo apontado para trás enquanto flexiona o antebraço.', 'Controle a descida até estender totalmente o cotovelo sob tensão.'],
-          cue: 'Braço estendido atrás do tronco no início de cada repetição.',
-          v: [['GNO4OtYoCYk', 628, 'Ranking de bíceps · Bayesian curl', JEFF]],
+          steps: ['Polia baixa; dê um passo à frente para o braço ficar estendido atrás do tronco.', 'Mantenha o cotovelo apontado para trás enquanto flexiona.', 'Controle a descida até estender totalmente o cotovelo sob tensão.'],
+          cue: 'Músculo alongado e com muita tensão: por isso o Jeff mantém a Bayesian no upper.',
+          v: [['928aRhhPP8I', 706, 'Treino de 1 ano · Rosca Bayesian', JEFF], ['GNO4OtYoCYk', 628, 'Ranking de bíceps · Bayesian curl', JEFF]],
           mw: [['cable-single-arm-bayesian-curl', 'Bayesian'], ['cable-bar-curl', 'Rosca na polia']] }
       ] },
-    { id: 'ter', short: 'TER', split: 'LOWER', color: '--p-red', title: 'Lower — Inferior', badge: 'TERÇA-FEIRA', sub: 'Posterior primeiro · inspirado no dia de pernas do Jeff Nippard',
-      ex: [
-        { id: 'ter-1', name: 'Mesa Flexora', sets: 3, reps: '8–10', rest: '90s–2 min', restS: 90,
-          mp: 'Isquiotibiais', ms: 'Gastrocnêmio',
-          steps: ['Ajuste o rolo logo acima dos calcanhares e mantenha o quadril pressionado contra o banco.', 'Flexione os joelhos de forma firme sem levantar a pelve do apoio.', 'Controle a descida por 2–3s até alongar completamente os posteriores.'],
-          cue: 'Primeiro do dia: aquece os joelhos e prioriza posteriores. Quadril colado no banco.',
-          v: [['OR6s-0908Bo', 0, 'Dia de pernas · Flexora de aquecimento', JEFF], ['0a_fVS2s4Ho', 212, 'Isquiotibiais · Flexão de joelho', JEFF]],
-          mw: [['machine-hamstring-curl', 'Flexora']] },
-        { id: 'ter-2', name: 'Agachamento Pendular / Hack', sets: 3, reps: '6–8', rest: '3 min', restS: 180,
-          mp: 'Quadríceps', ms: 'Glúteo máximo, adutores',
-          steps: ['Apoie as costas firmemente no encosto e posicione os pés na largura dos ombros.', 'Desça controladamente até a amplitude máxima sem tirar a lombar ou os calcanhares do apoio.', 'Empurre a plataforma mantendo os joelhos alinhados com a ponta dos pés.'],
-          cue: 'Pés levemente à frente na plataforma para manter o tronco ereto.',
-          v: [['OR6s-0908Bo', 21, 'Dia de pernas · Pendular pesado', JEFF], ['kIXcoivzGf8', 276, 'Ranking de quadríceps · Hack squat', JEFF], ['kIXcoivzGf8', 307, 'Ranking de quadríceps · Pendular', JEFF]],
-          mw: [['machine-hack-squat', 'Hack squat']] },
-        { id: 'ter-3', name: 'Levantamento Terra Romeno (RDL)', sets: 3, reps: '6–8', rest: '2–3 min', restS: 150,
-          mp: 'Isquiotibiais, glúteo máximo', ms: 'Eretores da espinha, antebraços',
-          steps: ['Com joelhos levemente destravados, empurre o quadril para trás mantendo a barra rente às pernas.', 'Desça até o limite da mobilidade dos posteriores com a coluna neutra.', 'Suba até ~75% do movimento, sem travar em cima, para manter tensão contínua.'],
-          cue: 'Suba só até ~75% para manter tensão nos posteriores.',
-          v: [['_oyxCn2iSjU', 0, 'Como fazer o RDL', JEFF], ['OR6s-0908Bo', 38, 'Dia de pernas · RDL', JEFF]],
-          mw: [['barbell-romanian-deadlift', 'Stiff/RDL']] },
-        { id: 'ter-4', name: 'Cadeira Extensora', sets: 2, reps: '8–10', rest: '90s', restS: 90,
-          mp: 'Quadríceps (reto femoral)', ms: 'Vastos lateral, medial e intermédio',
-          steps: ['Incline o encosto o mais para trás possível para alongar o reto femoral.', 'Segure firme nas alças laterais para travar o quadril no assento.', 'Estenda os joelhos até o topo e desça em 2–3 segundos.'],
-          cue: 'Encosto bem inclinado para trás; descida de 2 a 3s.',
-          v: [['ljO4jkwv8wQ', 0, 'Extensora com técnica perfeita', JEFF], ['OR6s-0908Bo', 45, 'Dia de pernas · Isolador de quadríceps', JEFF]],
-          mw: [['machine-leg-extension', 'Extensora']] },
-        { id: 'ter-5', name: 'Cadeira Abdutora', sets: 2, reps: '10–12', rest: '60–90s', restS: 75,
-          mp: 'Glúteo médio e máximo', ms: 'Glúteo mínimo, tensor da fáscia lata',
-          steps: ['Sente-se com as costas totalmente apoiadas no encosto (tronco reto, quadril estendido).', 'Evite inclinar o tronco para frente segurando na barra frontal.', 'Abra os joelhos até a amplitude máxima, segure 1s e controle o retorno.'],
-          cue: 'Quadril estendido, tronco apoiado no encosto.',
-          v: [['OR6s-0908Bo', 62, 'Dia de pernas · Glúteo e quadril', JEFF], ['3ryh7PNhz3E', 500, 'Ranking de glúteos · Abdutora', JEFF]],
-          mw: [['machine-hip-abduction', 'Abdutora']] },
-        { id: 'ter-6', name: 'Panturrilha em Pé', sets: 3, reps: '8–10', rest: '60–90s', restS: 75,
-          mp: 'Gastrocnêmio', ms: 'Sóleo',
-          steps: ['Mantenha os joelhos estendidos (sem hiperestender) e apoie a ponta dos pés na plataforma.', 'Desça os calcanhares até o alongamento máximo e faça pausa real de 1 a 2 segundos.', 'Suba até a contração máxima na ponta dos pés sem usar impulso.'],
-          cue: 'Pausa de 1 a 2s no alongamento embaixo em cada repetição.',
-          v: [['OR6s-0908Bo', 88, 'Dia de pernas · Panturrilha', JEFF], ['21inrjhoFkQ', 236, 'Panturrilhas · Elevação', JEFF]],
-          mw: [['machine-standing-calf-raises', 'Panturrilha em pé']] }
-      ] },
+    { id: 'ter', short: 'TER', split: 'LOWER', color: '--p-red', title: 'Lower — Inferior', badge: 'TERÇA-FEIRA', sub: 'Treino de pernas de 1 ano do Jeff · posterior primeiro',
+      ex: legDay('ter', false) },
     { id: 'qua', short: 'QUA', split: 'PUSH', color: '--p-yellow', title: 'Push — Empurrar', badge: 'QUARTA-FEIRA', sub: 'Peito, ombros e tríceps',
       ex: [
         { id: 'qua-1', name: 'Supino Reto com Barra ou Máquina', sets: 3, reps: '8–10', rest: '3 min', restS: 180,
@@ -359,12 +365,12 @@ a.player .pl-foot { font-size: 12px; opacity: .75; }
           cue: 'Ênfase na metade inferior, alongamento profundo.',
           v: [['fGm-ef-4PVk', 692, 'Ranking de peito · Crucifixo c/ halteres', JEFF], ['fGm-ef-4PVk', 669, 'Ranking de peito · Peck deck', JEFF]],
           mw: [['dumbbell-chest-fly', 'Crucifixo halteres'], ['machine-pec-fly', 'Peck deck']] },
-        { id: 'qua-4', name: 'Elevação Lateral na Polia', sets: 3, reps: '10–12', rest: '60s', restS: 60,
-          mp: 'Deltoide lateral', ms: 'Trapézio superior',
-          steps: ['Polia na altura do punho; leve inclinação lateral opcional para melhorar a curva de resistência.', 'Conduza o movimento pelo cotovelo até a altura do ombro.', 'Controle a descida por 2–3s até o alongamento inicial.'],
-          cue: 'Controle total na descida.',
-          v: [['SgyUoY0IZ7A', 477, 'Ranking de ombros · Elevação lateral na polia', JEFF], ['v_ZkxWzYnMc', 0, 'Deltoide lateral: treino ideal', JEFF]],
-          mw: [['cable-low-single-arm-lateral-raise', 'Elevação lateral na polia']] },
+        { id: 'qua-4', name: 'Elevação Lateral com Halteres', sets: 3, reps: '10–12', rest: '60s', restS: 60,
+          mp: 'Deltoide lateral', ms: 'Supraespinal',
+          steps: ['Em pé, halteres ao lado do corpo e leve inclinação do tronco à frente.', 'Leve os braços para fora, não para cima, até a linha do ombro sem encolher o trapézio.', 'Controle a descida por 2–3s.'],
+          cue: 'No experimento de 1 ano o Jeff fez polia no upper e halteres no push. Estudo de 2024: crescimento parecido entre os dois.',
+          v: [['SgyUoY0IZ7A', 100, 'Ranking de ombros · Elevação lateral com halteres', JEFF], ['928aRhhPP8I', 414, 'Treino de 1 ano · Elevação lateral', JEFF]],
+          mw: [['dumbbell-lateral-raise', 'Elevação lateral halteres']] },
         { id: 'qua-5', name: 'Tríceps Francês na Polia', sets: 3, reps: '10–12', rest: '60s', restS: 60,
           mp: 'Tríceps (cabeça longa)', ms: 'Cabeças lateral e medial',
           steps: ['Posicione o cabo atrás da cabeça com cotovelos apontando para cima e para frente.', 'Faça uma breve pausa no alongamento máximo atrás da nuca.', 'Estenda totalmente os cotovelos em cada repetição.'],
@@ -410,71 +416,21 @@ a.player .pl-foot { font-size: 12px; opacity: .75; }
           cue: 'Pausa no topo e na base; ombros em direção às orelhas.',
           v: [['C6sYjDFuq9I', 95, 'Trapézio · Técnica do encolhimento', JEFF], ['C6sYjDFuq9I', 369, 'Trapézio · Encolhimento na polia', JEFF]],
           mw: [['dumbbell-shrug', 'Halteres'], ['barbell-shrug', 'Barra']] },
-        { id: 'qui-6', name: 'Rosca Direta na Polia', sets: 3, reps: '10–12', rest: '60s', restS: 60,
-          mp: 'Bíceps braquial', ms: 'Braquial, braquiorradial',
-          steps: ['Polia na posição mais baixa com barra reta ou W.', 'Mantenha os cotovelos fixos ao lado do tronco durante toda a flexão.', 'Controle a descida até estender os braços sem perder a tensão do cabo.'],
-          cue: 'Tensão constante; cotovelos parados.',
-          v: [['GNO4OtYoCYk', 612, 'Ranking de bíceps · Rosca na polia', JEFF]],
-          mw: [['cable-bar-curl', 'Rosca na polia']] },
-        { id: 'qui-7', name: 'Rosca na Máquina ou Scott', sets: 2, reps: '12–15', rest: '60s', restS: 60,
+        { id: 'qui-6', name: 'Rosca na Máquina ou Scott', sets: 3, reps: '10–12', rest: '60s', restS: 60,
           mp: 'Bíceps (cabeça curta, porção distal)', ms: 'Braquial',
           steps: ['Apoie toda a parte de trás dos braços no banco Scott sem desencostar os ombros.', 'Desça controladamente até quase estender o cotovelo.', 'Suba de forma suave sem usar impulso do tronco.'],
           cue: 'Ênfase na porção inferior alongada.',
           v: [['GNO4OtYoCYk', 368, 'Ranking de bíceps · Rosca Scott', JEFF], ['GNO4OtYoCYk', 421, 'Ranking de bíceps · Scott na máquina', JEFF]],
-          mw: [['ez-bar-preacher-curl', 'Scott barra W'], ['dumbbell-preacher-curl', 'Scott halteres']] }
+          mw: [['ez-bar-preacher-curl', 'Scott barra W'], ['dumbbell-preacher-curl', 'Scott halteres']] },
+        { id: 'qui-7', name: 'Rosca Martelo', sets: 2, reps: '10–12', rest: '60s', restS: 60,
+          mp: 'Braquial, braquiorradial', ms: 'Bíceps braquial',
+          steps: ['Halteres com pegada neutra (palmas para dentro), cotovelos colados ao tronco.', 'Suba sem balançar o tronco.', 'Desça controlado até estender o cotovelo.'],
+          cue: 'No experimento, o Jeff fez Scott e martelo no pull, até a falha.',
+          v: [['GNO4OtYoCYk', 786, 'Ranking de bíceps · Rosca martelo', JEFF], ['928aRhhPP8I', 706, 'Treino de 1 ano · Bíceps (upper e pull)', JEFF]],
+          mw: [['dumbbell-hammer-curl', 'Rosca martelo']] }
       ] },
-    { id: 'sex', short: 'SEX', split: 'LEGS', color: '--p-iron', title: 'Legs — Pernas', badge: 'SEXTA-FEIRA', sub: 'Segundo dia de pernas + abdômen',
-      ex: [
-        { id: 'sex-1', name: 'Cadeira Flexora', sets: 3, reps: '10–12', rest: '60–90s', restS: 75,
-          mp: 'Isquiotibiais', ms: 'Gastrocnêmio',
-          steps: ['Trave bem o apoio sobre as coxas e incline o tronco levemente à frente.', 'Flexione os joelhos puxando o rolo até o fim do curso.', 'Controle o retorno por 2–3s até a extensão completa.'],
-          cue: 'Tronco inclinado à frente para alongar mais os posteriores.',
-          v: [['0a_fVS2s4Ho', 212, 'Isquiotibiais · Flexão de joelho', JEFF]],
-          mw: [['machine-seated-leg-curl', 'Flexora sentada']] },
-        { id: 'sex-2', name: 'Leg Press 45°', sets: 3, reps: '8–10', rest: '2 min', restS: 120,
-          mp: 'Quadríceps, glúteo máximo', ms: 'Adutores',
-          steps: ['Posicione os pés na largura dos ombros na parte média/baixa da plataforma.', 'Desça até o máximo de flexão sem tirar o quadril/lombar do banco.', 'Faça uma pausa controlada embaixo e empurre sem travar os joelhos com violência.'],
-          cue: 'Pausa embaixo sem tirar a lombar do encosto.',
-          v: [['kIXcoivzGf8', 350, 'Ranking de quadríceps · Leg press 45°', JEFF]],
-          mw: [['machine-leg-press', 'Leg press']] },
-        { id: 'sex-3', name: 'Agachamento Búlgaro com Halteres', sets: 2, reps: '8–10/lado', rest: '2 min', restS: 120,
-          mp: 'Quadríceps, glúteo máximo', ms: 'Adutores, core',
-          steps: ['Apoie o peito do pé de trás em um banco baixo e dê um passo firme à frente.', 'Desça na vertical até a coxa da frente ficar paralela ao chão.', 'Empurre o chão pelo meio do pé/calcanhar da perna da frente.'],
-          cue: 'Coxa da frente paralela ao chão.',
-          v: [['kIXcoivzGf8', 574, 'Ranking de quadríceps · Búlgaro', JEFF], ['3ryh7PNhz3E', 376, 'Ranking de glúteos · Búlgaro', JEFF]],
-          mw: [['dumbbell-bulgarian-split-squat', 'Búlgaro']] },
-        { id: 'sex-4', name: 'Cadeira Extensora', sets: 2, reps: '10–12', rest: '60s', restS: 60,
-          mp: 'Quadríceps', ms: 'Reto femoral',
-          steps: ['Alinhe o eixo de rotação da máquina com o centro do joelho.', 'Suba de forma controlada e segure brevemente no topo.', 'Faça a descida lenta contando 2 a 3 segundos.'],
-          cue: 'Descida de 2 a 3s.',
-          v: [['kIXcoivzGf8', 425, 'Ranking de quadríceps · Extensora', JEFF], ['ljO4jkwv8wQ', 0, 'Extensora com técnica perfeita', JEFF]],
-          mw: [['machine-leg-extension', 'Extensora']] },
-        { id: 'sex-5', name: 'Cadeira Adutora', sets: 2, reps: '10–12', rest: '60s', restS: 60,
-          mp: 'Adutores (magno, longo e curto)', ms: 'Grácil, pectíneo',
-          steps: ['Ajuste a abertura inicial no limite confortável de alongamento da parte interna da coxa.', 'Faça uma pausa de 1 segundo na abertura máxima antes de fechar.', 'Feche as pernas de forma controlada sem bater os pesos.'],
-          cue: 'Pausa de 1s na abertura máxima.',
-          v: [],
-          yt: 'Jeff Nippard hip adduction machine',
-          mw: [['machine-hip-adduction', 'Adutora']] },
-        { id: 'sex-6', name: 'Cadeira Abdutora', sets: 2, reps: '10–12', rest: '60s', restS: 60,
-          mp: 'Glúteo médio e máximo', ms: 'Glúteo mínimo',
-          steps: ['Mantenha o tronco reto apoiado no encosto com o quadril estendido.', 'Abra os quadris com controle e segure 1 segundo aberto.', 'Retorne resistindo à carga.'],
-          cue: 'Tronco ereto apoiado no encosto.',
-          v: [['3ryh7PNhz3E', 500, 'Ranking de glúteos · Abdutora', JEFF], ['OR6s-0908Bo', 62, 'Dia de pernas · Glúteo e quadril', JEFF]],
-          mw: [['machine-hip-abduction', 'Abdutora']] },
-        { id: 'sex-7', name: 'Panturrilha Sentado', sets: 3, reps: '12–15', rest: '60s', restS: 60,
-          mp: 'Sóleo', ms: 'Gastrocnêmio',
-          steps: ['Com os joelhos a 90°, desça os calcanhares até o alongamento máximo.', 'Pausa obrigatória de 1 a 2 segundos embaixo para tirar o reflexo elástico.', 'Suba até a amplitude máxima com controle.'],
-          cue: 'Pausa de 1 a 2s embaixo.',
-          v: [['21inrjhoFkQ', 236, 'Panturrilhas · Elevação', JEFF], ['21inrjhoFkQ', 393, 'Panturrilhas · Posição dos pés', JEFF]],
-          mw: [['machine-seated-calf-raises', 'Panturrilha sentado']] },
-        { id: 'sex-8', name: 'Elevação de Pernas / Abdominal na Polia', sets: 3, reps: '10–20', rest: '60s', restS: 60,
-          mp: 'Reto abdominal', ms: 'Oblíquos, flexores do quadril',
-          steps: ['Na barra/cadeira, eleve as pernas deixando a lombar arredondar um pouco (retroversão pélvica).', 'Na polia, ajoelhe-se e enrole a coluna levando os cotovelos em direção às coxas.', 'Controle o retorno sem deixar os pesos tocarem a pilha.'],
-          cue: 'Flexione a coluna; o reto abdominal trabalha quando a lombar arredonda.',
-          v: [['2RrGnjxSsiA', 247, 'Abdômen · Elevação de pernas', JEFF], ['2RrGnjxSsiA', 126, 'Abdômen · Crunch com carga', JEFF]],
-          mw: [['hanging-knee-raises', 'Elevação de joelhos'], ['laying-leg-raises', 'Elevação deitado']] }
-      ] }
+    { id: 'sex', short: 'SEX', split: 'LEGS', color: '--p-iron', title: 'Legs — Pernas', badge: 'SEXTA-FEIRA', sub: 'Repete o treino de pernas de terça · abdutora com tronco inclinado para variar o ângulo',
+      ex: legDay('sex', true) }
   ];
 
   // Vídeos de execução do MuscleWiki (frente, lado) por slug
@@ -512,11 +468,14 @@ a.player .pl-foot { font-size: 12px; opacity: .75; }
     'machine-hip-adduction': ['male-Machine-machine-hip-adduction-front.mp4', 'male-Machine-machine-hip-adduction-side.mp4'],
     'machine-seated-calf-raises': ['male-machine-seated-calf-raise-front.mp4', 'male-machine-seated-calf-raise-side.mp4'],
     'hanging-knee-raises': ['male-bodyweight-hanging-knee-raises-front.mp4', 'male-bodyweight-hanging-knee-raises-side.mp4'],
-    'laying-leg-raises': ['male-Bodyweight-laying-leg-raises-front.mp4', 'male-Bodyweight-laying-leg-raises-side.mp4']
+    'laying-leg-raises': ['male-Bodyweight-laying-leg-raises-front.mp4', 'male-Bodyweight-laying-leg-raises-side.mp4'],
+    'dumbbell-lateral-raise': ['male-Dumbbells-dumbbell-lateral-raise-front.mp4', 'male-Dumbbells-dumbbell-lateral-raise-side.mp4'],
+    'dumbbell-hammer-curl': ['male-Dumbbells-dumbbell-hammer-curl-front.mp4', 'male-Dumbbells-dumbbell-hammer-curl-side.mp4']
   };
   const MW_VIDEO = (f) => `https://musclewiki.com/api-next/videos/${f}`;
   // Compostos pesados com peso livre: última série a RPE 9–9,5 em vez de falha
-  const FREE = new Set(['seg-1', 'seg-2', 'ter-3', 'qua-1', 'qua-2', 'sex-3']);
+  // (no experimento de 1 ano o Jeff levou supino inclinado e barra fixa até a falha, então ficam como falha)
+  const FREE = new Set(['ter-3', 'sex-3', 'qua-1', 'qua-2']);
 
   // Fim do trecho de cada exercício nos vídeos do YouTube (início do capítulo seguinte)
   const END = {
@@ -529,7 +488,11 @@ a.player .pl-foot { font-size: 12px; opacity: .75; }
     '3ryh7PNhz3E@376': 412, '3ryh7PNhz3E@500': 543,
     'OR6s-0908Bo@0': 21, 'OR6s-0908Bo@21': 38, 'OR6s-0908Bo@38': 45, 'OR6s-0908Bo@45': 62, 'OR6s-0908Bo@62': 88,
     '0a_fVS2s4Ho@212': 285, '21inrjhoFkQ@236': 393, '21inrjhoFkQ@393': 533,
-    'C6sYjDFuq9I@95': 162, 'C6sYjDFuq9I@369': 414, '2RrGnjxSsiA@126': 247, '2RrGnjxSsiA@247': 371
+    'C6sYjDFuq9I@95': 162, 'C6sYjDFuq9I@369': 414, '2RrGnjxSsiA@126': 247, '2RrGnjxSsiA@247': 371,
+    'fGm-ef-4PVk@649': 669, 'SgyUoY0IZ7A@100': 163, 'GNO4OtYoCYk@786': 855,
+    // Treino de 1 ano: superiores e pernas
+    '928aRhhPP8I@31': 164, '928aRhhPP8I@164': 253, '928aRhhPP8I@253': 414, '928aRhhPP8I@414': 556, '928aRhhPP8I@556': 657, '928aRhhPP8I@657': 706, '928aRhhPP8I@706': 751,
+    'hRZ5MM6gmlE@16': 150, 'hRZ5MM6gmlE@150': 302, 'hRZ5MM6gmlE@302': 403, 'hRZ5MM6gmlE@403': 549, 'hRZ5MM6gmlE@549': 651, 'hRZ5MM6gmlE@651': 695
   };
 
   // ---------- helpers ----------
@@ -639,7 +602,7 @@ a.player .pl-foot { font-size: 12px; opacity: .75; }
     renderDays();
     renderHead(day);
     renderList(day);
-    $('#foot-note').textContent = `Treino de hoje · ${new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })} · por mowllian, para mowllian`;
+    $('#foot-note').textContent = `Treino de hoje · ${new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })} · feito por mowllian para Danilo Mowllian`;
   }
 
   function renderDays() {
@@ -737,12 +700,12 @@ a.player .pl-foot { font-size: 12px; opacity: .75; }
         <span class="pl-foot">Abre a animação no MuscleWiki</span></a>`;
     }
     if (EMBED) {
-      return `<div class="player"><iframe src="https://www.youtube-nocookie.com/embed/${s.id}?start=${s.t}${s.end ? `&end=${s.end}` : ''}&rel=0&playsinline=1&modestbranding=1"
+      return `<div class="player"><iframe src="https://www.youtube.com/embed/${s.id}?start=${s.t}${s.end ? `&end=${s.end}` : ''}&rel=0&playsinline=1&modestbranding=1"
         title="${esc(s.label)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
         referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="lazy"></iframe></div>`;
     }
     return `<a class="player" href="${ytWatch(s.id, s.t)}" target="_blank" rel="noopener noreferrer">
-      <span class="pl-top">Inspirado em ${esc(s.by)} · YouTube</span>
+      <span class="pl-top">Vídeo inspiração · treino do ${esc(s.by)}</span>
       <span class="pl-mid"><span class="pl-play">${ICON_PLAY}</span><span class="pl-title">${esc(s.label)}</span></span>
       <span class="pl-foot">${s.t || s.end ? `Trecho ${range(s)} · ` : ''}abre no YouTube</span></a>`;
   }
@@ -752,12 +715,12 @@ a.player .pl-foot { font-size: 12px; opacity: .75; }
     const idx = Math.min(openGuide[e.id] || 0, src.length - 1);
     const cur = src[idx];
     const tab = (s, i) => `<button type="button" class="vtab" role="tab" data-act="vtab" data-i="${i}" aria-selected="${i === idx}">${
-      s.kind === 'mw' ? esc(s.label) : `${esc(s.label.split(' · ').pop())}${s.t || s.end ? ` · ${range(s)}` : ''}${s.by === JER ? ' (Jeremy)' : ''}`}</button>`;
+      s.kind === 'mw' ? esc(s.label) : `${esc(s.label)}${s.t || s.end ? ` · ${range(s)}` : ''}${s.by === JER ? ' (Jeremy)' : ''}`}</button>`;
     const mwTabs = src.map((s, i) => (s.kind === 'mw' ? tab(s, i) : '')).join('');
     const ytTabs = src.map((s, i) => (s.kind === 'yt' ? tab(s, i) : '')).join('');
     const ytBy = [...new Set(e.v.map((v) => v[3]))].join(' e ');
     return `<div class="vgroup"><span class="lbl">Execução · MuscleWiki</span><div class="vtabs" role="tablist">${mwTabs}</div></div>
-      ${ytTabs ? `<div class="vgroup"><span class="lbl">Inspirado em ${esc(ytBy)} · YouTube</span><div class="vtabs" role="tablist">${ytTabs}</div></div>` : ''}
+      ${ytTabs ? `<div class="vgroup"><span class="lbl">Vídeo inspiração YouTube · treino do ${esc(ytBy)}</span><div class="vtabs" role="tablist">${ytTabs}</div></div>` : ''}
       ${srcPlayerHtml(e, cur)}
       ${EMBED ? '' : '<p class="vnote">O claude.ai não toca vídeos de outros sites aqui dentro; o botão abre o MuscleWiki ou o YouTube no trecho do exercício.</p>'}
       <div class="muscles"><div><span class="lbl">Músculo primário</span><strong>${esc(e.mp)}</strong></div><div><span class="lbl">Secundários</span><strong>${esc(e.ms)}</strong></div></div>
