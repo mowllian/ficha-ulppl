@@ -1,0 +1,777 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>window.EMBED_PLAYER = true;</script>
+<title>Ficha UL/PPL</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: single gym-floor column (max 720px) — day plates on top, exercise cards, rest timer docked to the bottom edge. Day colors borrow competition-plate colors. */
+:root {
+  --bg: #ECEEF2;
+  --surface: #FFFFFF;
+  --surface-2: #F4F5F8;
+  --ink: #14171C;
+  --muted: #5A6371;
+  --line: #D7DBE2;
+  --accent: #C8102E;
+  --accent-ink: #FFFFFF;
+  --ok: #1D8048;
+  --ok-soft: #E3F3E9;
+  --player: #101318;
+  --player-ink: #F1F3F6;
+  --p-blue: #1E5BBD;
+  --p-red: #C8102E;
+  --p-yellow: #C99700;
+  --p-green: #2B843B;
+  --p-iron: #5A626D;
+  --font-display: "Barlow Condensed", "Arial Narrow", "Roboto Condensed", sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --r: 14px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0E1115; --surface: #161A20; --surface-2: #1D222A; --ink: #E8EBF0; --muted: #98A1AE; --line: #2A3039;
+    --accent: #FF4D5E; --accent-ink: #160407; --ok: #3CC27A; --ok-soft: #12291D; --player: #07090C; --player-ink: #F1F3F6;
+    --p-blue: #4C8DF0; --p-red: #FF4D5E; --p-yellow: #F2C230; --p-green: #4CC060; --p-iron: #8E97A3;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0E1115; --surface: #161A20; --surface-2: #1D222A; --ink: #E8EBF0; --muted: #98A1AE; --line: #2A3039;
+  --accent: #FF4D5E; --accent-ink: #160407; --ok: #3CC27A; --ok-soft: #12291D; --player: #07090C; --player-ink: #F1F3F6;
+  --p-blue: #4C8DF0; --p-red: #FF4D5E; --p-yellow: #F2C230; --p-green: #4CC060; --p-iron: #8E97A3;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.45; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wrap { max-width: 720px; margin: 0 auto; padding-block: 18px 140px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 18px; }
+
+/* Header */
+.top { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.brand h1 { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: 40px; line-height: .95; letter-spacing: .01em; text-transform: uppercase; }
+.brand h1 span { color: var(--accent); }
+.brand p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+.top-actions { display: flex; gap: 8px; align-items: center; }
+.chip-btn { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 7px 12px; font-size: 13px; font-weight: 600; display: inline-flex; gap: 6px; align-items: center; }
+.chip-btn[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.sync { font-size: 12px; color: var(--muted); }
+
+/* Day plates */
+.days { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.day { --c: var(--p-iron); border: 1px solid var(--line); background: var(--surface); border-radius: 12px; padding: 10px 6px 9px; display: flex; flex-direction: column; align-items: center; gap: 2px; position: relative; overflow: hidden; }
+.day::before { content: ""; position: absolute; inset: 0 0 auto; height: 4px; background: var(--c); }
+.day .d1 { font-family: var(--font-display); font-weight: 700; font-size: 13px; color: var(--muted); letter-spacing: .08em; }
+.day .d2 { font-family: var(--font-display); font-weight: 800; font-size: 20px; line-height: 1; letter-spacing: .02em; }
+.day .d3 { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; min-height: 15px; }
+.day.done .d3 { color: var(--ok); font-weight: 700; }
+.day[aria-selected="true"] { background: var(--c); border-color: var(--c); color: #fff; }
+.day[aria-selected="true"] .d1, .day[aria-selected="true"] .d3 { color: rgba(255,255,255,.85); }
+.day[aria-selected="true"]::before { background: rgba(255,255,255,.35); }
+
+/* Day header */
+.dayhead { display: flex; justify-content: space-between; gap: 14px; align-items: flex-end; flex-wrap: wrap; }
+.dayhead .badge { font-family: var(--font-display); font-weight: 700; font-size: 13px; letter-spacing: .14em; color: var(--dc); }
+.dayhead h2 { margin: 2px 0 0; font-family: var(--font-display); font-weight: 800; font-size: 32px; line-height: 1; text-transform: uppercase; text-wrap: balance; }
+.dayhead p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+.progress { min-width: 140px; display: flex; flex-direction: column; gap: 5px; align-items: flex-end; }
+.progress .num { font-family: var(--font-display); font-weight: 700; font-size: 22px; font-variant-numeric: tabular-nums; }
+.progress .num small { font-size: 14px; color: var(--muted); font-weight: 600; }
+.bar { width: 140px; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0; background: var(--ok); transition: width .3s; }
+
+/* Exercise cards */
+.list { display: flex; flex-direction: column; gap: 12px; }
+.ex { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.ex.complete { border-color: color-mix(in srgb, var(--ok) 55%, var(--line)); }
+.ex-head { display: grid; grid-template-columns: auto minmax(0,1fr); gap: 12px; align-items: start; }
+.ex-n { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-family: var(--font-display); font-weight: 800; font-size: 18px; background: var(--surface-2); border: 2px solid var(--dc); color: var(--ink); }
+.ex.complete .ex-n { background: var(--ok); border-color: var(--ok); color: #fff; }
+.ex-title { margin: 0; font-size: 16px; font-weight: 700; line-height: 1.3; }
+.by { display: inline-block; margin-left: 6px; font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line); color: var(--muted); vertical-align: 2px; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.pill { font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.pill b { font-family: var(--font-display); font-size: 14px; font-weight: 700; }
+.cue { margin: 0; font-size: 13px; color: var(--muted); border-left: 3px solid var(--dc); padding-left: 10px; }
+.last { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.last b { color: var(--ink); font-weight: 600; }
+
+.sets { display: flex; flex-direction: column; gap: 6px; }
+.set { display: grid; grid-template-columns: 44px minmax(0,1fr) minmax(0,1fr) 48px; gap: 8px; align-items: center; }
+.set-l { font-family: var(--font-display); font-weight: 700; font-size: 15px; color: var(--muted); letter-spacing: .04em; }
+.field { position: relative; }
+.field input { width: 100%; height: 44px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface-2); padding: 0 34px 0 12px; font-family: var(--font-display); font-weight: 700; font-size: 20px; font-variant-numeric: tabular-nums; }
+.field input::placeholder { color: color-mix(in srgb, var(--muted) 60%, transparent); }
+.field span { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font-size: 11px; color: var(--muted); font-weight: 600; pointer-events: none; }
+.tick { height: 44px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface-2); display: grid; place-items: center; }
+.tick svg { width: 22px; height: 22px; stroke: var(--muted); }
+.set.done .tick { background: var(--ok); border-color: var(--ok); }
+.set.done .tick svg { stroke: #fff; }
+.set.done input { background: var(--ok-soft); border-color: color-mix(in srgb, var(--ok) 40%, var(--line)); }
+
+.ex-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn { border: 1px solid var(--line); background: var(--surface-2); border-radius: 10px; padding: 8px 12px; font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; text-decoration: none; color: var(--ink); }
+.btn svg { width: 15px; height: 15px; }
+.btn.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.btn[aria-expanded="true"] { background: var(--dc); border-color: var(--dc); color: #fff; }
+
+/* Guide panel */
+.guide { border-top: 1px dashed var(--line); padding-top: 12px; display: flex; flex-direction: column; gap: 12px; }
+.vtabs { display: flex; gap: 6px; flex-wrap: wrap; }
+.vtab { border: 1px solid var(--line); background: var(--surface-2); border-radius: 999px; padding: 5px 11px; font-size: 12px; font-weight: 600; }
+.vtab[aria-selected="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.player { position: relative; width: 100%; max-width: 100%; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: var(--player); }
+.player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+a.player { display: flex; flex-direction: column; justify-content: space-between; padding: 14px; color: var(--player-ink); text-decoration: none; background:
+  radial-gradient(120% 90% at 85% 10%, color-mix(in srgb, var(--dc) 45%, transparent), transparent 60%), var(--player); }
+a.player .pl-top { font-size: 12px; opacity: .8; font-weight: 600; letter-spacing: .02em; }
+a.player .pl-mid { display: flex; align-items: center; gap: 14px; }
+a.player .pl-play { width: 58px; height: 58px; flex: none; border-radius: 50%; background: #fff; display: grid; place-items: center; transition: transform .15s; }
+a.player:hover .pl-play { transform: scale(1.06); }
+a.player .pl-play svg { width: 24px; height: 24px; fill: #101318; margin-left: 4px; }
+a.player .pl-title { font-family: var(--font-display); font-weight: 700; font-size: 22px; line-height: 1.05; text-wrap: balance; }
+a.player .pl-foot { font-size: 12px; opacity: .75; }
+.vnote { font-size: 12px; color: var(--muted); margin: -4px 0 0; }
+.muscles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.muscles div { background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 9px 10px; min-width: 0; }
+.lbl { display: block; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); margin-bottom: 2px; }
+.muscles strong { font-size: 13px; }
+.steps { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; counter-reset: s; }
+.steps li { display: grid; grid-template-columns: 24px minmax(0,1fr); gap: 8px; font-size: 13px; }
+.steps li::before { counter-increment: s; content: counter(s); width: 22px; height: 22px; border-radius: 50%; background: var(--surface-2); border: 1px solid var(--line); display: grid; place-items: center; font-size: 12px; font-weight: 700; }
+.links { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.foot { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: center; color: var(--muted); font-size: 12px; }
+.danger { border-color: color-mix(in srgb, var(--accent) 50%, var(--line)); color: var(--accent); background: transparent; }
+
+/* Rest timer */
+.timer { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)); padding-top: 10px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); background: var(--ink); color: var(--bg); box-shadow: 0 -8px 24px rgba(0,0,0,.18); }
+.timer-in { max-width: 720px; margin: 0 auto; display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 10px; align-items: center; }
+.t-info { min-width: 0; }
+.t-lbl { font-size: 11px; text-transform: uppercase; letter-spacing: .12em; opacity: .7; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.t-time { font-family: var(--font-display); font-weight: 800; font-size: 40px; line-height: 1; font-variant-numeric: tabular-nums; }
+.timer.over .t-time { color: var(--p-yellow); }
+.t-bar { grid-column: 1 / -1; height: 4px; border-radius: 2px; background: color-mix(in srgb, var(--bg) 25%, transparent); overflow: hidden; }
+.t-bar i { display: block; height: 100%; background: var(--accent); width: 100%; }
+.t-btns { display: flex; gap: 6px; }
+.t-btns button { border: 1px solid color-mix(in srgb, var(--bg) 30%, transparent); background: transparent; color: var(--bg); border-radius: 10px; height: 40px; min-width: 48px; padding: 0 10px; font-weight: 700; font-size: 14px; }
+.t-btns button.go { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+
+@media (max-width: 440px) {
+  .brand h1 { font-size: 34px; }
+  .day .d2 { font-size: 17px; }
+  .muscles { grid-template-columns: 1fr; }
+  .set { grid-template-columns: 36px minmax(0,1fr) minmax(0,1fr) 44px; gap: 6px; }
+  .t-time { font-size: 34px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <h1>UL<span>/</span>PPL</h1>
+      <p>Jeff Nippard, 5 dias · com remada do Jeremy Ethier</p>
+    </div>
+    <div class="top-actions">
+      <span class="sync" id="sync"></span>
+      <button class="chip-btn" id="wake" type="button" aria-pressed="false" title="Mantém a tela acesa durante o treino">Tela acesa</button>
+    </div>
+  </header>
+
+  <nav class="days" id="days" role="tablist" aria-label="Dias de treino"></nav>
+
+  <section class="dayhead" id="dayhead"></section>
+
+  <main class="list" id="list"></main>
+
+  <footer class="foot">
+    <span id="foot-note"></span>
+    <button type="button" class="btn danger" id="reset">Limpar treino de hoje</button>
+  </footer>
+</div>
+
+<div class="timer" id="timer" hidden>
+  <div class="timer-in">
+    <div class="t-info">
+      <div class="t-lbl" id="t-lbl">Descanso</div>
+      <div class="t-time" id="t-time">0:00</div>
+    </div>
+    <div class="t-btns">
+      <button type="button" id="t-minus" aria-label="Menos 15 segundos">−15</button>
+      <button type="button" id="t-plus" aria-label="Mais 15 segundos">+15</button>
+      <button type="button" class="go" id="t-skip">Pular</button>
+    </div>
+    <div class="t-bar"><i id="t-bar"></i></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  // Player embutido só fora do claude.ai (o claude.ai bloqueia iframes de outros sites).
+  const EMBED = window.EMBED_PLAYER === true;
+
+  const JEFF = 'Jeff Nippard', JER = 'Jeremy Ethier';
+  // v: [videoId, início em segundos, rótulo, autor]   mw: [slug MuscleWiki, rótulo]
+  const DAYS = [
+    { id: 'seg', short: 'SEG', split: 'UPPER', color: '--p-blue', title: 'Upper — Superior', badge: 'SEGUNDA-FEIRA', sub: 'Peito, costas, ombros e braços · remada do Jeremy no lugar da Pendlay',
+      ex: [
+        { id: 'seg-1', name: 'Supino Inclinado com Barra', sets: 3, reps: '6–8', rest: '3 min', restS: 180,
+          mp: 'Peitoral superior (clavicular)', ms: 'Deltoide anterior, tríceps',
+          steps: ['Ajuste o banco entre 30° e 45° e firme os pés no chão com leve arco torácico.', 'Desça a barra de forma controlada (2–3s) até tocar a parte superior do peito.', 'Faça uma pausa de 1 segundo embaixo sem quicar e empurre de forma explosiva.'],
+          cue: 'Pausa de 1s com a barra próxima ao peito.',
+          v: [['fGm-ef-4PVk', 153, 'Ranking de peito · Supino inclinado', JEFF], ['-iWjdKWNpNg', 0, 'Peitoral superior em 4 passos', JEFF]],
+          mw: [['barbell-incline-bench-press', 'Supino inclinado']] },
+        { id: 'seg-2', name: 'Barra Fixa Pegada Aberta (ou Puxada Alta)', sets: 3, reps: '8–10', rest: '2 min', restS: 120,
+          mp: 'Latíssimo do dorso (largura)', ms: 'Redondo maior, bíceps, trapézio inferior',
+          steps: ['Segure a barra ~1,5x a largura dos ombros com o peito levemente aberto.', 'Puxe os cotovelos para baixo em direção ao quadril até o queixo passar a barra.', 'Controle a descida por 2–3s até estender totalmente os ombros no topo.'],
+          cue: 'Pegada ~1,5x a largura dos ombros; descida lenta de 2 a 3s.',
+          v: [['jLvqKgW-_G8', 166, 'Ranking de costas · Barra fixa aberta', JEFF], ['jLvqKgW-_G8', 218, 'Ranking de costas · Puxada aberta', JEFF], ['Hdc7Mw6BIEE', 0, 'Técnica da barra fixa', JEFF]],
+          mw: [['pull-ups', 'Barra fixa'], ['machine-pulldown', 'Puxada']] },
+        { id: 'seg-3', name: 'Remada Baixa-para-Alta na Polia, Pegada Aberta', by: JER, sets: 3, reps: '8–12', rest: '2 min', restS: 120,
+          mp: 'Trapézio médio/inferior, romboides', ms: 'Deltoide posterior, latíssimo',
+          steps: ['Use barra reta/aberta na polia baixa e trave o tronco sem balançar a lombar.', 'Puxe em direção ao esterno mantendo os cotovelos abertos em ângulo de ~45°–60°.', 'Esmague as escápulas atrás por 1s e controle a volta até alongar bem o meio das costas.'],
+          cue: 'Substitui a Pendlay Row. Puxe em direção ao esterno com cotovelos a ~45°–60°.',
+          v: [['JdjJC6eIk44', 0, 'Os 2 exercícios da parte superior das costas', JER], ['jLvqKgW-_G8', 577, 'Ranking de costas · Remada aberta na polia', JEFF]],
+          mw: [['machine-seated-cable-row', 'Remada sentada']] },
+        { id: 'seg-4', name: 'Elevação Lateral na Polia', sets: 3, reps: '8–10', rest: '60–90s', restS: 75,
+          mp: 'Deltoide lateral', ms: 'Trapézio superior, supraespinal',
+          steps: ['Posicione a polia na altura do punho e segure o cabo passando à frente ou atrás do corpo.', 'Eleve o braço no plano escapular (~30° à frente) até a linha do ombro sem girar o tronco.', 'Controle a descida resistindo à tensão máxima do cabo na posição alongada.'],
+          cue: 'Polia na altura do punho; foco na porção alongada, sem impulso.',
+          v: [['SgyUoY0IZ7A', 477, 'Ranking de ombros · Elevação lateral na polia', JEFF], ['v_ZkxWzYnMc', 0, 'Deltoide lateral: treino ideal', JEFF]],
+          mw: [['cable-low-single-arm-lateral-raise', 'Elevação lateral na polia']] },
+        { id: 'seg-5', name: 'Crucifixo na Polia (ou Peck Deck)', sets: 2, reps: '8–10', rest: '60–90s', restS: 75,
+          mp: 'Peitoral maior', ms: 'Deltoide anterior',
+          steps: ['Dê um passo à frente mantendo cotovelos semiflexionados e fixos durante toda a série.', 'Abra os braços até sentir um alongamento profundo e confortável no peito.', 'Aproxime os braços à frente contraindo o peitoral por 1 segundo.'],
+          cue: 'Abra bem os braços para alongar fundo o peitoral.',
+          v: [['fGm-ef-4PVk', 614, 'Ranking de peito · Crossover na polia', JEFF], ['fGm-ef-4PVk', 669, 'Ranking de peito · Peck deck', JEFF]],
+          mw: [['cable-pec-fly', 'Crucifixo na polia'], ['machine-pec-fly', 'Peck deck']] },
+        { id: 'seg-6', name: 'Tríceps Francês na Polia', sets: 2, reps: '8–10', rest: '60–90s', restS: 75,
+          mp: 'Tríceps (cabeça longa)', ms: 'Cabeças lateral e medial',
+          steps: ['Com a polia baixa/média atrás do corpo, incline levemente o tronco à frente e aponte os cotovelos para cima.', 'Deixe o peso alongar o tríceps atrás da cabeça com pausa de 0,5–1s na base.', 'Estenda completamente os cotovelos mantendo os braços estáveis.'],
+          cue: 'Pausa opcional de 0,5 a 1s no alongamento atrás da cabeça.',
+          v: [['OpRMRhr0Ycc', 193, 'Ranking de tríceps · Extensão acima da cabeça', JEFF]],
+          mw: [['cable-rope-overhead-tricep-extension', 'Francês na polia']] },
+        { id: 'seg-7', name: 'Rosca Bayesian na Polia', sets: 2, reps: '8–10', rest: '60–90s', restS: 75,
+          mp: 'Bíceps (cabeça longa)', ms: 'Braquial, braquiorradial',
+          steps: ['Polia baixa; dê um passo à frente para o braço ficar estendido atrás do tronco.', 'Mantenha o cotovelo apontado para trás enquanto flexiona o antebraço.', 'Controle a descida até estender totalmente o cotovelo sob tensão.'],
+          cue: 'Braço estendido atrás do tronco no início de cada repetição.',
+          v: [['GNO4OtYoCYk', 628, 'Ranking de bíceps · Bayesian curl', JEFF]],
+          mw: [['cable-single-arm-bayesian-curl', 'Bayesian'], ['cable-bar-curl', 'Rosca na polia']] }
+      ] },
+    { id: 'ter', short: 'TER', split: 'LOWER', color: '--p-red', title: 'Lower — Inferior', badge: 'TERÇA-FEIRA', sub: 'Base: vídeo do dia de pernas do Jeff (posterior primeiro)',
+      ex: [
+        { id: 'ter-1', name: 'Mesa Flexora', sets: 3, reps: '8–10', rest: '90s–2 min', restS: 90,
+          mp: 'Isquiotibiais', ms: 'Gastrocnêmio',
+          steps: ['Ajuste o rolo logo acima dos calcanhares e mantenha o quadril pressionado contra o banco.', 'Flexione os joelhos de forma firme sem levantar a pelve do apoio.', 'Controle a descida por 2–3s até alongar completamente os posteriores.'],
+          cue: 'Primeiro do dia: aquece os joelhos e prioriza posteriores. Quadril colado no banco.',
+          v: [['OR6s-0908Bo', 0, 'Dia de pernas · Flexora de aquecimento', JEFF], ['0a_fVS2s4Ho', 212, 'Isquiotibiais · Flexão de joelho', JEFF]],
+          mw: [['machine-hamstring-curl', 'Flexora']] },
+        { id: 'ter-2', name: 'Agachamento Pendular / Hack', sets: 3, reps: '6–8', rest: '3 min', restS: 180,
+          mp: 'Quadríceps', ms: 'Glúteo máximo, adutores',
+          steps: ['Apoie as costas firmemente no encosto e posicione os pés na largura dos ombros.', 'Desça controladamente até a amplitude máxima sem tirar a lombar ou os calcanhares do apoio.', 'Empurre a plataforma mantendo os joelhos alinhados com a ponta dos pés.'],
+          cue: 'Pés levemente à frente na plataforma para manter o tronco ereto.',
+          v: [['OR6s-0908Bo', 21, 'Dia de pernas · Pendular pesado', JEFF], ['kIXcoivzGf8', 276, 'Ranking de quadríceps · Hack squat', JEFF], ['kIXcoivzGf8', 307, 'Ranking de quadríceps · Pendular', JEFF]],
+          mw: [['machine-hack-squat', 'Hack squat']] },
+        { id: 'ter-3', name: 'Levantamento Terra Romeno (RDL)', sets: 3, reps: '6–8', rest: '2–3 min', restS: 150,
+          mp: 'Isquiotibiais, glúteo máximo', ms: 'Eretores da espinha, antebraços',
+          steps: ['Com joelhos levemente destravados, empurre o quadril para trás mantendo a barra rente às pernas.', 'Desça até o limite da mobilidade dos posteriores com a coluna neutra.', 'Suba até ~75% do movimento, sem travar em cima, para manter tensão contínua.'],
+          cue: 'Suba só até ~75% para manter tensão nos posteriores.',
+          v: [['_oyxCn2iSjU', 0, 'Como fazer o RDL', JEFF], ['OR6s-0908Bo', 38, 'Dia de pernas · RDL', JEFF]],
+          mw: [['barbell-romanian-deadlift', 'Stiff/RDL']] },
+        { id: 'ter-4', name: 'Cadeira Extensora', sets: 2, reps: '8–10', rest: '90s', restS: 90,
+          mp: 'Quadríceps (reto femoral)', ms: 'Vastos lateral, medial e intermédio',
+          steps: ['Incline o encosto o mais para trás possível para alongar o reto femoral.', 'Segure firme nas alças laterais para travar o quadril no assento.', 'Estenda os joelhos até o topo e desça em 2–3 segundos.'],
+          cue: 'Encosto bem inclinado para trás; descida de 2 a 3s.',
+          v: [['ljO4jkwv8wQ', 0, 'Extensora com técnica perfeita', JEFF], ['OR6s-0908Bo', 45, 'Dia de pernas · Isolador de quadríceps', JEFF]],
+          mw: [['machine-leg-extension', 'Extensora']] },
+        { id: 'ter-5', name: 'Cadeira Abdutora', sets: 2, reps: '10–12', rest: '60–90s', restS: 75,
+          mp: 'Glúteo médio e máximo', ms: 'Glúteo mínimo, tensor da fáscia lata',
+          steps: ['Sente-se com as costas totalmente apoiadas no encosto (tronco reto, quadril estendido).', 'Evite inclinar o tronco para frente segurando na barra frontal.', 'Abra os joelhos até a amplitude máxima, segure 1s e controle o retorno.'],
+          cue: 'Quadril estendido, tronco apoiado no encosto.',
+          v: [['OR6s-0908Bo', 62, 'Dia de pernas · Glúteo e quadril', JEFF], ['3ryh7PNhz3E', 500, 'Ranking de glúteos · Abdutora', JEFF]],
+          mw: [['machine-hip-abduction', 'Abdutora']] },
+        { id: 'ter-6', name: 'Panturrilha em Pé', sets: 3, reps: '8–10', rest: '60–90s', restS: 75,
+          mp: 'Gastrocnêmio', ms: 'Sóleo',
+          steps: ['Mantenha os joelhos estendidos (sem hiperestender) e apoie a ponta dos pés na plataforma.', 'Desça os calcanhares até o alongamento máximo e faça pausa real de 1 a 2 segundos.', 'Suba até a contração máxima na ponta dos pés sem usar impulso.'],
+          cue: 'Pausa de 1 a 2s no alongamento embaixo em cada repetição.',
+          v: [['OR6s-0908Bo', 88, 'Dia de pernas · Panturrilha', JEFF], ['21inrjhoFkQ', 236, 'Panturrilhas · Elevação', JEFF]],
+          mw: [['machine-standing-calf-raises', 'Panturrilha em pé']] }
+      ] },
+    { id: 'qua', short: 'QUA', split: 'PUSH', color: '--p-yellow', title: 'Push — Empurrar', badge: 'QUARTA-FEIRA', sub: 'Peito, ombros e tríceps',
+      ex: [
+        { id: 'qua-1', name: 'Supino Reto com Barra ou Máquina', sets: 3, reps: '8–10', rest: '3 min', restS: 180,
+          mp: 'Peitoral maior (esternal)', ms: 'Deltoide anterior, tríceps',
+          steps: ['Retraia levemente as escápulas e mantenha os cotovelos a ~45°–60° do tronco.', 'Desça de forma controlada até alongar bem a parte inferior do peitoral.', 'Empurre com potência mantendo os ombros estáveis no banco.'],
+          cue: 'Arco confortável, pausa rápida no peito e subida explosiva.',
+          v: [['fGm-ef-4PVk', 107, 'Ranking de peito · Supino reto', JEFF], ['fGm-ef-4PVk', 276, 'Ranking de peito · Supino máquina', JEFF], ['vcBig73ojpE', 0, 'Supino com técnica perfeita', JEFF]],
+          mw: [['barbell-bench-press', 'Supino reto'], ['machine-chest-press', 'Máquina']] },
+        { id: 'qua-2', name: 'Desenvolvimento de Ombros (Máquina/Halteres)', sets: 3, reps: '8–10', rest: '2 min', restS: 120,
+          mp: 'Deltoide anterior', ms: 'Deltoide lateral, tríceps, trapézio superior',
+          steps: ['Ajuste o encosto a ~75°–85° com os cotovelos ligeiramente à frente da linha do tronco.', 'Desça até os cotovelos passarem de 90° de flexão.', 'Empurre verticalmente sem arquear demais a lombar.'],
+          cue: 'Desça até os cotovelos passarem de 90°.',
+          v: [['SgyUoY0IZ7A', 325, 'Ranking de ombros · Desenvolvimento c/ halteres', JEFF], ['SgyUoY0IZ7A', 349, 'Ranking de ombros · Máquina', JEFF], ['_RlRDWO2jfg', 0, 'Técnica do desenvolvimento', JEFF]],
+          mw: [['dumbbell-seated-overhead-press', 'Halteres sentado']] },
+        { id: 'qua-3', name: 'Crucifixo com Halteres ou Máquina', sets: 3, reps: '8–10', rest: '60–90s', restS: 75,
+          mp: 'Peitoral maior', ms: 'Deltoide anterior',
+          steps: ['Abra os braços com leve flexão nos cotovelos até a linha do banco/ombros.', 'Enfatize a metade inferior do movimento, onde o peitoral está mais alongado.', 'Suba fechando os braços até ~75% do arco para manter tensão constante.'],
+          cue: 'Ênfase na metade inferior, alongamento profundo.',
+          v: [['fGm-ef-4PVk', 692, 'Ranking de peito · Crucifixo c/ halteres', JEFF], ['fGm-ef-4PVk', 669, 'Ranking de peito · Peck deck', JEFF]],
+          mw: [['dumbbell-chest-fly', 'Crucifixo halteres'], ['machine-pec-fly', 'Peck deck']] },
+        { id: 'qua-4', name: 'Elevação Lateral na Polia', sets: 3, reps: '10–12', rest: '60s', restS: 60,
+          mp: 'Deltoide lateral', ms: 'Trapézio superior',
+          steps: ['Polia na altura do punho; leve inclinação lateral opcional para melhorar a curva de resistência.', 'Conduza o movimento pelo cotovelo até a altura do ombro.', 'Controle a descida por 2–3s até o alongamento inicial.'],
+          cue: 'Controle total na descida.',
+          v: [['SgyUoY0IZ7A', 477, 'Ranking de ombros · Elevação lateral na polia', JEFF], ['v_ZkxWzYnMc', 0, 'Deltoide lateral: treino ideal', JEFF]],
+          mw: [['cable-low-single-arm-lateral-raise', 'Elevação lateral na polia']] },
+        { id: 'qua-5', name: 'Tríceps Francês na Polia', sets: 3, reps: '10–12', rest: '60s', restS: 60,
+          mp: 'Tríceps (cabeça longa)', ms: 'Cabeças lateral e medial',
+          steps: ['Posicione o cabo atrás da cabeça com cotovelos apontando para cima e para frente.', 'Faça uma breve pausa no alongamento máximo atrás da nuca.', 'Estenda totalmente os cotovelos em cada repetição.'],
+          cue: 'Pausa breve no alongamento atrás da cabeça.',
+          v: [['OpRMRhr0Ycc', 193, 'Ranking de tríceps · Extensão acima da cabeça', JEFF], ['OpRMRhr0Ycc', 275, 'Ranking de tríceps · Versão com corda', JEFF]],
+          mw: [['cable-rope-overhead-tricep-extension', 'Francês na polia']] },
+        { id: 'qua-6', name: 'Coice na Polia (Kickback)', sets: 2, reps: '12–15', rest: '60s', restS: 60,
+          mp: 'Tríceps (cabeças longa e lateral)', ms: 'Deltoide posterior (estabilização)',
+          steps: ['Segure direto na bolinha do cabo (sem pegador) com o tronco inclinado à frente.', 'Mantenha o cotovelo fixo e atrás da linha do tronco.', 'Estenda o braço completamente para trás e segure 1s no pico.'],
+          cue: 'No pico, o cotovelo fica atrás da linha do tronco.',
+          v: [['OpRMRhr0Ycc', 545, 'Ranking de tríceps · Kickback na polia', JEFF]],
+          mw: [['cable-tricep-kickback', 'Kickback na polia']] }
+      ] },
+    { id: 'qui', short: 'QUI', split: 'PULL', color: '--p-green', title: 'Pull — Puxar', badge: 'QUINTA-FEIRA', sub: 'Costas, posterior de ombro e bíceps',
+      ex: [
+        { id: 'qui-1', name: 'Puxada Alta Pegada Neutra', sets: 3, reps: '8–10', rest: '2 min', restS: 120,
+          mp: 'Latíssimo do dorso', ms: 'Bíceps, braquial, redondo maior',
+          steps: ['Use triângulo ou barra paralela estreita mantendo o tronco quase vertical.', 'Puxe os cotovelos para baixo rente ao tronco até a pegada chegar ao peito superior.', 'Estenda totalmente os braços no topo deixando as escápulas subirem.'],
+          cue: 'Híbrido de pullover e puxada: cotovelos descem junto ao tronco.',
+          v: [['jLvqKgW-_G8', 239, 'Ranking de costas · Puxada neutra', JEFF], ['O94yEoGXtBY', 0, 'Costas em V: o que fazer', JEFF]],
+          mw: [['machine-pulldown', 'Puxada']] },
+        { id: 'qui-2', name: 'Remada Apoiada no Peito, Pegada Aberta', sets: 3, reps: '8–10', rest: '2 min', restS: 120,
+          mp: 'Trapézio médio/inferior, romboides', ms: 'Deltoide posterior, latíssimo',
+          steps: ['Apoie o peito firmemente na almofada para eliminar impulso da lombar.', 'Puxe com os cotovelos abertos a ~45° esmagando as escápulas atrás.', 'Deixe os ombros irem à frente na volta para alongar o meio das costas.'],
+          cue: 'Cotovelos a ~45° e escápulas esmagadas atrás.',
+          v: [['jLvqKgW-_G8', 533, 'Ranking de costas · Remada apoiada no peito', JEFF]],
+          mw: [['machine-seated-cable-row', 'Remada sentada'], ['dumbbell-row-unilateral', 'Remada unilateral']] },
+        { id: 'qui-3', name: 'Remada Baixa Sentado', sets: 2, reps: '10–12', rest: '2 min', restS: 120,
+          mp: 'Latíssimo do dorso, trapézio médio', ms: 'Bíceps, romboides',
+          steps: ['Mantenha o tronco ereto com leve inclinação natural e joelhos semiflexionados.', 'Puxe o triângulo em direção ao abdômen trazendo os cotovelos para trás.', 'Controle o retorno sem arredondar demais a lombar.'],
+          cue: 'Cotovelos para baixo e para trás, escápulas juntas.',
+          v: [['jLvqKgW-_G8', 562, 'Ranking de costas · Remada na polia', JEFF]],
+          mw: [['machine-seated-cable-row', 'Remada sentada']] },
+        { id: 'qui-4', name: 'Crucifixo Invertido / Peck Deck Reverso', sets: 3, reps: '10–12', rest: '60s', restS: 60,
+          mp: 'Deltoide posterior', ms: 'Trapézio médio, infraespinal',
+          steps: ['Empurre as pegadas para longe do corpo mantendo os cotovelos quase estendidos.', 'Evite juntar demais as escápulas para isolar o deltoide posterior.', 'Segure 1 a 2 segundos no pico da contração e controle a volta.'],
+          cue: 'Pausa de 1 a 2s no pico.',
+          v: [['SgyUoY0IZ7A', 626, 'Ranking de ombros · Peck deck reverso', JEFF], ['SgyUoY0IZ7A', 718, 'Ranking de ombros · Crossover reverso na polia', JEFF], ['qfc70k40318', 0, 'Deltoide posterior: treino ideal', JEFF]],
+          mw: [['machine-reverse-fly', 'Voo reverso']] },
+        { id: 'qui-5', name: 'Encolhimento na Polia / Halteres com Pausa', sets: 2, reps: '10–12', rest: '60s', restS: 60,
+          mp: 'Trapézio superior', ms: 'Elevador da escápula',
+          steps: ['Incline levemente o tronco (~10°–15°) à frente para alinhar com as fibras do trapézio.', 'Eleve os ombros em direção às orelhas e faça pausa de 1s no topo.', 'Desça completamente fazendo breve pausa no alongamento.'],
+          cue: 'Pausa no topo e na base; ombros em direção às orelhas.',
+          v: [['C6sYjDFuq9I', 95, 'Trapézio · Técnica do encolhimento', JEFF], ['C6sYjDFuq9I', 369, 'Trapézio · Encolhimento na polia', JEFF]],
+          mw: [['dumbbell-shrug', 'Halteres'], ['barbell-shrug', 'Barra']] },
+        { id: 'qui-6', name: 'Rosca Direta na Polia', sets: 3, reps: '10–12', rest: '60s', restS: 60,
+          mp: 'Bíceps braquial', ms: 'Braquial, braquiorradial',
+          steps: ['Polia na posição mais baixa com barra reta ou W.', 'Mantenha os cotovelos fixos ao lado do tronco durante toda a flexão.', 'Controle a descida até estender os braços sem perder a tensão do cabo.'],
+          cue: 'Tensão constante; cotovelos parados.',
+          v: [['GNO4OtYoCYk', 612, 'Ranking de bíceps · Rosca na polia', JEFF]],
+          mw: [['cable-bar-curl', 'Rosca na polia']] },
+        { id: 'qui-7', name: 'Rosca na Máquina ou Scott', sets: 2, reps: '12–15', rest: '60s', restS: 60,
+          mp: 'Bíceps (cabeça curta, porção distal)', ms: 'Braquial',
+          steps: ['Apoie toda a parte de trás dos braços no banco Scott sem desencostar os ombros.', 'Desça controladamente até quase estender o cotovelo.', 'Suba de forma suave sem usar impulso do tronco.'],
+          cue: 'Ênfase na porção inferior alongada.',
+          v: [['GNO4OtYoCYk', 368, 'Ranking de bíceps · Rosca Scott', JEFF], ['GNO4OtYoCYk', 421, 'Ranking de bíceps · Scott na máquina', JEFF]],
+          mw: [['ez-bar-preacher-curl', 'Scott barra W'], ['dumbbell-preacher-curl', 'Scott halteres']] }
+      ] },
+    { id: 'sex', short: 'SEX', split: 'LEGS', color: '--p-iron', title: 'Legs — Pernas', badge: 'SEXTA-FEIRA', sub: 'Segundo dia de pernas + abdômen',
+      ex: [
+        { id: 'sex-1', name: 'Cadeira Flexora', sets: 3, reps: '10–12', rest: '60–90s', restS: 75,
+          mp: 'Isquiotibiais', ms: 'Gastrocnêmio',
+          steps: ['Trave bem o apoio sobre as coxas e incline o tronco levemente à frente.', 'Flexione os joelhos puxando o rolo até o fim do curso.', 'Controle o retorno por 2–3s até a extensão completa.'],
+          cue: 'Tronco inclinado à frente para alongar mais os posteriores.',
+          v: [['0a_fVS2s4Ho', 212, 'Isquiotibiais · Flexão de joelho', JEFF]],
+          mw: [['machine-seated-leg-curl', 'Flexora sentada']] },
+        { id: 'sex-2', name: 'Leg Press 45°', sets: 3, reps: '8–10', rest: '2 min', restS: 120,
+          mp: 'Quadríceps, glúteo máximo', ms: 'Adutores',
+          steps: ['Posicione os pés na largura dos ombros na parte média/baixa da plataforma.', 'Desça até o máximo de flexão sem tirar o quadril/lombar do banco.', 'Faça uma pausa controlada embaixo e empurre sem travar os joelhos com violência.'],
+          cue: 'Pausa embaixo sem tirar a lombar do encosto.',
+          v: [['kIXcoivzGf8', 350, 'Ranking de quadríceps · Leg press 45°', JEFF]],
+          mw: [['machine-leg-press', 'Leg press']] },
+        { id: 'sex-3', name: 'Agachamento Búlgaro com Halteres', sets: 2, reps: '8–10/lado', rest: '2 min', restS: 120,
+          mp: 'Quadríceps, glúteo máximo', ms: 'Adutores, core',
+          steps: ['Apoie o peito do pé de trás em um banco baixo e dê um passo firme à frente.', 'Desça na vertical até a coxa da frente ficar paralela ao chão.', 'Empurre o chão pelo meio do pé/calcanhar da perna da frente.'],
+          cue: 'Coxa da frente paralela ao chão.',
+          v: [['kIXcoivzGf8', 574, 'Ranking de quadríceps · Búlgaro', JEFF], ['3ryh7PNhz3E', 376, 'Ranking de glúteos · Búlgaro', JEFF]],
+          mw: [['dumbbell-bulgarian-split-squat', 'Búlgaro']] },
+        { id: 'sex-4', name: 'Cadeira Extensora', sets: 2, reps: '10–12', rest: '60s', restS: 60,
+          mp: 'Quadríceps', ms: 'Reto femoral',
+          steps: ['Alinhe o eixo de rotação da máquina com o centro do joelho.', 'Suba de forma controlada e segure brevemente no topo.', 'Faça a descida lenta contando 2 a 3 segundos.'],
+          cue: 'Descida de 2 a 3s.',
+          v: [['kIXcoivzGf8', 425, 'Ranking de quadríceps · Extensora', JEFF], ['ljO4jkwv8wQ', 0, 'Extensora com técnica perfeita', JEFF]],
+          mw: [['machine-leg-extension', 'Extensora']] },
+        { id: 'sex-5', name: 'Cadeira Adutora', sets: 2, reps: '10–12', rest: '60s', restS: 60,
+          mp: 'Adutores (magno, longo e curto)', ms: 'Grácil, pectíneo',
+          steps: ['Ajuste a abertura inicial no limite confortável de alongamento da parte interna da coxa.', 'Faça uma pausa de 1 segundo na abertura máxima antes de fechar.', 'Feche as pernas de forma controlada sem bater os pesos.'],
+          cue: 'Pausa de 1s na abertura máxima.',
+          v: [],
+          yt: 'Jeff Nippard hip adduction machine',
+          mw: [['machine-hip-adduction', 'Adutora']] },
+        { id: 'sex-6', name: 'Cadeira Abdutora', sets: 2, reps: '10–12', rest: '60s', restS: 60,
+          mp: 'Glúteo médio e máximo', ms: 'Glúteo mínimo',
+          steps: ['Mantenha o tronco reto apoiado no encosto com o quadril estendido.', 'Abra os quadris com controle e segure 1 segundo aberto.', 'Retorne resistindo à carga.'],
+          cue: 'Tronco ereto apoiado no encosto.',
+          v: [['3ryh7PNhz3E', 500, 'Ranking de glúteos · Abdutora', JEFF], ['OR6s-0908Bo', 62, 'Dia de pernas · Glúteo e quadril', JEFF]],
+          mw: [['machine-hip-abduction', 'Abdutora']] },
+        { id: 'sex-7', name: 'Panturrilha Sentado', sets: 3, reps: '12–15', rest: '60s', restS: 60,
+          mp: 'Sóleo', ms: 'Gastrocnêmio',
+          steps: ['Com os joelhos a 90°, desça os calcanhares até o alongamento máximo.', 'Pausa obrigatória de 1 a 2 segundos embaixo para tirar o reflexo elástico.', 'Suba até a amplitude máxima com controle.'],
+          cue: 'Pausa de 1 a 2s embaixo.',
+          v: [['21inrjhoFkQ', 236, 'Panturrilhas · Elevação', JEFF], ['21inrjhoFkQ', 393, 'Panturrilhas · Posição dos pés', JEFF]],
+          mw: [['machine-seated-calf-raises', 'Panturrilha sentado']] },
+        { id: 'sex-8', name: 'Elevação de Pernas / Abdominal na Polia', sets: 3, reps: '10–20', rest: '60s', restS: 60,
+          mp: 'Reto abdominal', ms: 'Oblíquos, flexores do quadril',
+          steps: ['Na barra/cadeira, eleve as pernas deixando a lombar arredondar um pouco (retroversão pélvica).', 'Na polia, ajoelhe-se e enrole a coluna levando os cotovelos em direção às coxas.', 'Controle o retorno sem deixar os pesos tocarem a pilha.'],
+          cue: 'Flexione a coluna; o reto abdominal trabalha quando a lombar arredonda.',
+          v: [['2RrGnjxSsiA', 247, 'Abdômen · Elevação de pernas', JEFF], ['2RrGnjxSsiA', 126, 'Abdômen · Crunch com carga', JEFF]],
+          mw: [['hanging-knee-raises', 'Elevação de joelhos'], ['laying-leg-raises', 'Elevação deitado']] }
+      ] }
+  ];
+
+  // ---------- helpers ----------
+  const $ = (s, r = document) => r.querySelector(s);
+  const pad = (n) => String(n).padStart(2, '0');
+  const dateKey = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const today = dateKey();
+  const fmtT = (s) => `${Math.floor(s / 60)}:${pad(s % 60)}`;
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const ytWatch = (id, t) => `https://www.youtube.com/watch?v=${id}${t ? `&t=${t}s` : ''}`;
+  const ytSearch = (q) => `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`;
+  const mwUrl = (slug) => `https://musclewiki.com/pt-br/exercise/${slug}`;
+  const lsGet = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+
+  // ---------- storage: claude.ai db (por pessoa) com fallback para o navegador ----------
+  const LS_KEY = 'ulppl_sessions_v1';
+  const S = { sessions: {}, mode: 'local', col: null, pending: {}, chain: {} };
+  try { S.sessions = JSON.parse(lsGet(LS_KEY) || '{}') || {}; } catch (e) { S.sessions = {}; }
+
+  function setSync(t) { $('#sync').textContent = t; }
+
+  function sessionKey(dayId) { return `${today}_${dayId}`; }
+  function getSession(dayId, create) {
+    const k = sessionKey(dayId);
+    if (!S.sessions[k] && create) S.sessions[k] = { date: today, day: dayId, ex: {} };
+    return S.sessions[k];
+  }
+  function persist(key) {
+    lsSet(LS_KEY, JSON.stringify(S.sessions));
+    if (S.mode !== 'cloud') return;
+    clearTimeout(S.pending[key]);
+    S.pending[key] = setTimeout(() => {
+      const body = S.sessions[key];
+      const ref = S.col.doc(key);
+      S.chain[key] = (S.chain[key] || Promise.resolve())
+        .then(() => body ? ref.set(JSON.parse(JSON.stringify(body))) : ref.delete())
+        .then(() => setSync('Salvo na sua conta'))
+        .catch(() => setSync('Salvo só neste navegador'));
+    }, 700);
+  }
+
+  async function initCloud() {
+    if (!window.claude || typeof window.claude.use !== 'function') { setSync('Salvo neste navegador'); return; }
+    try {
+      const [db, user] = await Promise.all([window.claude.use('db'), window.claude.use('user')]);
+      const uid = user ? await user.id() : null;
+      if (!db || !uid) { setSync('Salvo neste navegador'); return; }
+      S.col = db.doc(`data/users/${uid}/profile`).collection('sessions');
+      S.mode = 'cloud';
+      setSync('Conectando…');
+      const t = setTimeout(() => setSync('Sem conexão — salvando no navegador'), 10000);
+      let first = true;
+      S.col.orderBy('date', 'desc').limit(200).onSnapshot((snap) => {
+        if (!snap.metadata.fromCache) { clearTimeout(t); setSync('Salvo na sua conta'); }
+        const remote = {};
+        snap.docs.forEach((d) => { remote[d.id] = JSON.parse(JSON.stringify(d.data())); });
+        if (first) {
+          // envia para a conta o que já existia só neste navegador
+          Object.keys(S.sessions).forEach((k) => { if (!remote[k]) { remote[k] = S.sessions[k]; persist(k); } });
+          first = false;
+        }
+        const editing = document.activeElement && document.activeElement.tagName === 'INPUT';
+        Object.keys(S.pending).forEach((k) => { if (S.sessions[k]) remote[k] = S.sessions[k]; });
+        const before = JSON.stringify(S.sessions);
+        S.sessions = remote;
+        const after = JSON.stringify(S.sessions);
+        lsSet(LS_KEY, after);
+        if (before !== after && !editing && !snap.metadata.hasPendingWrites) render();
+      }, () => { clearTimeout(t); S.mode = 'local'; setSync('Salvo neste navegador'); });
+    } catch (e) { S.mode = 'local'; setSync('Salvo neste navegador'); }
+  }
+
+  // ---------- state ----------
+  const wd = new Date().getDay();
+  let activeDay = ['seg', 'seg', 'ter', 'qua', 'qui', 'sex', 'seg'][wd];
+  const openGuide = {}; // exId -> índice do vídeo selecionado
+
+  function lastFor(exId) {
+    const keys = Object.keys(S.sessions).filter((k) => !k.startsWith(today)).sort().reverse();
+    for (const k of keys) {
+      const sets = S.sessions[k].ex && S.sessions[k].ex[exId];
+      if (sets && sets.some((s) => s && (s.kg || s.reps))) return { date: S.sessions[k].date, sets };
+    }
+    return null;
+  }
+
+  function weekDone() {
+    const now = new Date();
+    const monday = new Date(now); monday.setDate(now.getDate() - ((now.getDay() + 6) % 7));
+    const mk = dateKey(monday);
+    const done = {};
+    Object.values(S.sessions).forEach((s) => {
+      if (s.date >= mk && s.date <= today) {
+        const n = Object.values(s.ex || {}).reduce((a, arr) => a + arr.filter((x) => x && x.done).length, 0);
+        if (n) done[s.day] = (done[s.day] || 0) + n;
+      }
+    });
+    return done;
+  }
+
+  // ---------- render ----------
+  function render() {
+    const day = DAYS.find((d) => d.id === activeDay);
+    document.documentElement.style.setProperty('--dc', `var(${day.color})`);
+    renderDays();
+    renderHead(day);
+    renderList(day);
+    $('#foot-note').textContent = `Treino de hoje · ${new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}`;
+  }
+
+  function renderDays() {
+    const done = weekDone();
+    $('#days').innerHTML = DAYS.map((d) => {
+      const total = d.ex.reduce((a, e) => a + e.sets, 0);
+      const n = done[d.id] || 0;
+      return `<button type="button" role="tab" class="day${n ? ' done' : ''}" style="--c: var(${d.color})" aria-selected="${d.id === activeDay}" data-day="${d.id}">
+        <span class="d1">${d.short}</span><span class="d2">${d.split}</span><span class="d3">${n ? (n >= total ? '✓ feito' : `${n}/${total}`) : ''}</span></button>`;
+    }).join('');
+  }
+
+  function counts(day) {
+    const s = getSession(day.id, false);
+    const total = day.ex.reduce((a, e) => a + e.sets, 0);
+    const done = s ? day.ex.reduce((a, e) => a + ((s.ex[e.id] || []).filter((x) => x && x.done).length), 0) : 0;
+    return { total, done };
+  }
+
+  function renderHead(day) {
+    const { total, done } = counts(day);
+    $('#dayhead').innerHTML = `<div><div class="badge">${day.badge}</div><h2>${esc(day.title)}</h2><p>${esc(day.sub)}</p></div>
+      <div class="progress"><div class="num">${done}<small> / ${total} séries</small></div><div class="bar"><i style="width:${total ? (done / total) * 100 : 0}%"></i></div></div>`;
+  }
+
+  function updateHead() {
+    const day = DAYS.find((d) => d.id === activeDay);
+    const { total, done } = counts(day);
+    $('#dayhead .num').innerHTML = `${done}<small> / ${total} séries</small>`;
+    $('#dayhead .bar i').style.width = `${total ? (done / total) * 100 : 0}%`;
+    renderDays();
+  }
+
+  const ICON_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+  const ICON_PLAY = '<svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>';
+  const ICON_EXT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>';
+
+  function renderList(day) {
+    const s = getSession(day.id, false);
+    $('#list').innerHTML = day.ex.map((e, i) => {
+      const sets = (s && s.ex[e.id]) || [];
+      const last = lastFor(e.id);
+      const complete = sets.filter((x) => x && x.done).length >= e.sets;
+      const rows = Array.from({ length: e.sets }, (_, k) => {
+        const v = sets[k] || {};
+        const p = last && last.sets[k] ? last.sets[k] : {};
+        return `<div class="set${v.done ? ' done' : ''}" data-k="${k}">
+          <span class="set-l">S${k + 1}</span>
+          <label class="field"><input id="${e.id}-kg-${k}" inputmode="decimal" autocomplete="off" aria-label="Carga série ${k + 1}" data-f="kg" value="${esc(v.kg || '')}" placeholder="${esc(p.kg || '')}"><span>kg</span></label>
+          <label class="field"><input id="${e.id}-rp-${k}" inputmode="numeric" autocomplete="off" aria-label="Repetições série ${k + 1}" data-f="reps" value="${esc(v.reps || '')}" placeholder="${esc(p.reps || '')}"><span>reps</span></label>
+          <button type="button" class="tick" data-act="done" aria-pressed="${!!v.done}" aria-label="Marcar série ${k + 1} como feita">${ICON_CHECK}</button>
+        </div>`;
+      }).join('');
+      const lastTxt = last
+        ? `Última vez (${last.date.slice(8, 10)}/${last.date.slice(5, 7)}): <b>${last.sets.filter((x) => x && (x.kg || x.reps)).map((x) => `${x.kg || '–'}×${x.reps || '–'}`).join(' · ')}</b>`
+        : 'Primeira vez: anote carga e reps para ver aqui na próxima.';
+      const isOpen = openGuide[e.id] !== undefined;
+      return `<article class="ex${complete ? ' complete' : ''}" data-ex="${e.id}">
+        <div class="ex-head"><span class="ex-n">${i + 1}</span>
+          <div><h3 class="ex-title">${esc(e.name)}${e.by ? `<span class="by">${esc(e.by)}</span>` : ''}</h3>
+            <div class="meta"><span class="pill"><b>${e.sets}</b> × ${esc(e.reps)} reps</span><span class="pill">Descanso ${esc(e.rest)}</span></div></div></div>
+        <p class="cue">${esc(e.cue)}</p>
+        <div class="sets">${rows}</div>
+        <div class="last">${lastTxt}</div>
+        <div class="ex-actions">
+          <button type="button" class="btn" data-act="guide" aria-expanded="${isOpen}">${ICON_PLAY} Vídeo e técnica</button>
+          <button type="button" class="btn" data-act="rest">Iniciar descanso ${esc(e.rest)}</button>
+        </div>
+        <div class="guide" data-guide ${isOpen ? '' : 'hidden'}>${isOpen ? guideHtml(e) : ''}</div>
+      </article>`;
+    }).join('');
+  }
+
+  function playerHtml(e, idx) {
+    const v = e.v[idx];
+    if (!v) {
+      return `<a class="player" href="${ytSearch(e.yt || e.name)}" target="_blank" rel="noopener noreferrer">
+        <span class="pl-top">Sem vídeo dedicado do Jeff para este exercício</span>
+        <span class="pl-mid"><span class="pl-play">${ICON_PLAY}</span><span class="pl-title">Buscar no YouTube</span></span>
+        <span class="pl-foot">Abre a busca em outra aba</span></a>`;
+    }
+    const [id, t, label, by] = v;
+    if (EMBED) {
+      return `<div class="player"><iframe src="https://www.youtube-nocookie.com/embed/${id}?start=${t}&rel=0&playsinline=1&modestbranding=1"
+        title="${esc(label)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+        referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="lazy"></iframe></div>`;
+    }
+    return `<a class="player" href="${ytWatch(id, t)}" target="_blank" rel="noopener noreferrer">
+      <span class="pl-top">${esc(by)} · YouTube</span>
+      <span class="pl-mid"><span class="pl-play">${ICON_PLAY}</span><span class="pl-title">${esc(label)}</span></span>
+      <span class="pl-foot">${t ? `Começa em ${fmtT(t)} · ` : ''}abre no YouTube</span></a>`;
+  }
+
+  function guideHtml(e) {
+    const idx = openGuide[e.id] || 0;
+    const tabs = e.v.length > 1 ? `<div class="vtabs" role="tablist">${e.v.map((v, i) =>
+      `<button type="button" class="vtab" role="tab" data-act="vtab" data-i="${i}" aria-selected="${i === idx}">${esc(v[2].split(' · ').pop())}${v[1] ? ` · ${fmtT(v[1])}` : ''}${v[3] === JER ? ' (Jeremy)' : ''}</button>`).join('')}</div>` : '';
+    return `${tabs}
+      <div data-player>${playerHtml(e, idx)}</div>
+      ${EMBED ? '' : '<p class="vnote">O claude.ai não deixa tocar vídeo dentro da página; o link abre o YouTube já no minuto do exercício.</p>'}
+      <div class="muscles"><div><span class="lbl">Músculo primário</span><strong>${esc(e.mp)}</strong></div><div><span class="lbl">Secundários</span><strong>${esc(e.ms)}</strong></div></div>
+      <div><span class="lbl">Passo a passo</span><ol class="steps">${e.steps.map((st) => `<li><span>${esc(st)}</span></li>`).join('')}</ol></div>
+      <div class="links">${e.mw.map(([slug, lbl]) => `<a class="btn" href="${mwUrl(slug)}" target="_blank" rel="noopener noreferrer">MuscleWiki · ${esc(lbl)} ${ICON_EXT}</a>`).join('')}
+        ${e.v[idx] ? `<a class="btn" href="${ytWatch(e.v[idx][0], e.v[idx][1])}" target="_blank" rel="noopener noreferrer">Abrir no YouTube ${ICON_EXT}</a>` : ''}</div>`;
+  }
+
+  // ---------- events ----------
+  function findEx(exId) { for (const d of DAYS) { const e = d.ex.find((x) => x.id === exId); if (e) return e; } return null; }
+
+  $('#days').addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-day]'); if (!b) return;
+    activeDay = b.dataset.day; render(); window.scrollTo({ top: 0 });
+  });
+
+  $('#list').addEventListener('input', (ev) => {
+    const inp = ev.target.closest('input[data-f]'); if (!inp) return;
+    const card = inp.closest('[data-ex]'); const k = +inp.closest('[data-k]').dataset.k;
+    const s = getSession(activeDay, true);
+    const arr = s.ex[card.dataset.ex] || (s.ex[card.dataset.ex] = []);
+    arr[k] = Object.assign({}, arr[k] || {}, { [inp.dataset.f]: inp.value.replace(',', '.').slice(0, 8) });
+    persist(sessionKey(activeDay));
+  });
+
+  $('#list').addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-act]'); if (!b) return;
+    const card = b.closest('[data-ex]'); const e = findEx(card.dataset.ex);
+    unlockAudio();
+    if (b.dataset.act === 'done') {
+      const row = b.closest('[data-k]'); const k = +row.dataset.k;
+      const s = getSession(activeDay, true);
+      const arr = s.ex[e.id] || (s.ex[e.id] = []);
+      const cur = Object.assign({}, arr[k] || {});
+      // usa o valor da última vez se o campo ficou vazio
+      row.querySelectorAll('input').forEach((inp) => { if (!inp.value && inp.placeholder && !cur.done) { inp.value = inp.placeholder; cur[inp.dataset.f] = inp.placeholder; } });
+      cur.done = !cur.done; arr[k] = cur;
+      row.classList.toggle('done', cur.done); b.setAttribute('aria-pressed', cur.done);
+      card.classList.toggle('complete', arr.filter((x) => x && x.done).length >= e.sets);
+      persist(sessionKey(activeDay)); updateHead();
+      if (cur.done) startTimer(e.restS, `${e.name} · S${k + 1} feita`);
+    } else if (b.dataset.act === 'rest') {
+      startTimer(e.restS, e.name);
+    } else if (b.dataset.act === 'guide') {
+      const g = card.querySelector('[data-guide]');
+      if (openGuide[e.id] !== undefined) { delete openGuide[e.id]; g.innerHTML = ''; g.hidden = true; b.setAttribute('aria-expanded', 'false'); }
+      else { openGuide[e.id] = 0; g.innerHTML = guideHtml(e); g.hidden = false; b.setAttribute('aria-expanded', 'true'); }
+    } else if (b.dataset.act === 'vtab') {
+      openGuide[e.id] = +b.dataset.i;
+      card.querySelector('[data-guide]').innerHTML = guideHtml(e);
+    }
+  });
+
+  // limpar com confirmação na própria página
+  let resetArmed = null;
+  $('#reset').addEventListener('click', () => {
+    const btn = $('#reset');
+    if (!resetArmed) {
+      btn.textContent = 'Toque de novo para apagar'; resetArmed = setTimeout(() => { btn.textContent = 'Limpar treino de hoje'; resetArmed = null; }, 3000);
+      return;
+    }
+    clearTimeout(resetArmed); resetArmed = null; btn.textContent = 'Limpar treino de hoje';
+    const k = sessionKey(activeDay); delete S.sessions[k]; persist(k); render();
+  });
+
+  // ---------- rest timer ----------
+  const T = { end: 0, total: 0, iv: null, beeped: false };
+  let actx = null;
+  function unlockAudio() { try { if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); } catch (e) {} }
+  function beep() {
+    try {
+      if (!actx) return;
+      [0, 0.25, 0.5].forEach((d, i) => {
+        const o = actx.createOscillator(), g = actx.createGain();
+        o.frequency.value = i === 2 ? 1320 : 880; o.connect(g); g.connect(actx.destination);
+        const t0 = actx.currentTime + d; g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.25, t0 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.18);
+        o.start(t0); o.stop(t0 + 0.2);
+      });
+    } catch (e) {}
+    try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (e) {}
+  }
+  function startTimer(sec, label) {
+    T.total = sec; T.end = Date.now() + sec * 1000; T.beeped = false;
+    $('#t-lbl').textContent = `Descanso · ${label}`;
+    $('#timer').hidden = false; $('#timer').classList.remove('over');
+    clearInterval(T.iv); T.iv = setInterval(tick, 250); tick();
+  }
+  function tick() {
+    const left = Math.round((T.end - Date.now()) / 1000);
+    const el = $('#timer');
+    if (left <= 0) {
+      $('#t-time').textContent = `+${fmtT(-left)}`; el.classList.add('over'); $('#t-bar').style.width = '0%';
+      if (!T.beeped) { T.beeped = true; beep(); $('#t-skip').textContent = 'Fechar'; }
+      if (left < -300) stopTimer();
+      return;
+    }
+    $('#t-skip').textContent = 'Pular';
+    $('#t-time').textContent = fmtT(left);
+    $('#t-bar').style.width = `${Math.max(0, Math.min(100, (left / T.total) * 100))}%`;
+  }
+  function stopTimer() { clearInterval(T.iv); $('#timer').hidden = true; }
+  $('#t-plus').addEventListener('click', () => { T.end += 15000; T.total += 15; T.beeped = false; $('#timer').classList.remove('over'); tick(); });
+  $('#t-minus').addEventListener('click', () => { T.end -= 15000; tick(); });
+  $('#t-skip').addEventListener('click', stopTimer);
+
+  // ---------- wake lock ----------
+  let lock = null;
+  $('#wake').addEventListener('click', async () => {
+    const b = $('#wake');
+    if (lock) { try { await lock.release(); } catch (e) {} lock = null; b.setAttribute('aria-pressed', 'false'); return; }
+    try {
+      lock = await navigator.wakeLock.request('screen');
+      b.setAttribute('aria-pressed', 'true');
+      lock.addEventListener('release', () => { lock = null; b.setAttribute('aria-pressed', 'false'); });
+    } catch (e) { b.textContent = 'Indisponível aqui'; setTimeout(() => { b.textContent = 'Tela acesa'; }, 2500); }
+  });
+
+  render();
+  initCloud();
+})();
+</script>
+
+</body>
+</html>
