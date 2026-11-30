@@ -351,6 +351,23 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
       mw: [['machine-standing-calf-raises', 'Panturrilha em pé']] }
   ];
 
+  // Abdômen inspirado no Jeremy Ethier (0ShG8aVIvms e Y0nXmTZ1Ibs): 3×6–12 cada, 2x por semana (terça e quinta).
+  // Não faz parte do treino de 1 ano do Jeff. Vídeo do Jeremy primeiro: o MuscleWiki não tem estas versões exatas.
+  const absPair = (p, n) => [
+    { id: `${p}-${n}`, name: 'Garhammer Raise (abdômen inferior)', by: JER, extra: true, ytFirst: true, sets: 3, reps: '6–12', rest: '60–90s', restS: 75,
+      mp: 'Reto abdominal (ênfase na parte inferior)', ms: 'Oblíquos, flexores do quadril',
+      steps: ['Deite com o quadril para fora da ponta do banco, segure firme no banco e dobre os joelhos.', 'Desça as pernas o máximo possível sem os pés tocarem o chão: é o alongamento do abdômen.', 'Suba enrolando a pelve (formato “C”), sem balançar as pernas. Para progredir: pernas mais esticadas, caneleira ou halter entre os pés.'],
+      cue: 'Foco em enrolar a pelve, não em levantar as pernas: se as pernas balançam, quem trabalha é o flexor do quadril.',
+      v: [['0ShG8aVIvms', 836, 'Testei 30 exercícios · Garhammer raise', JER], ['0ShG8aVIvms', 749, 'Testei 30 exercícios · Garhammer hold (posição)', JER]],
+      mw: [['reverse-crunch', 'Abdominal reverso (versão mais fácil)']] },
+    { id: `${p}-${n + 1}`, name: 'Abdominal na Puxada, de Costas para a Polia', by: JER, extra: true, ytFirst: true, sets: 3, reps: '6–12', rest: '60–90s', restS: 75,
+      mp: 'Reto abdominal (ênfase na parte superior)', ms: 'Oblíquos',
+      steps: ['Na puxada alta, sente de costas para a pilha de peso. Suba um pouco o apoio de joelhos: ele vira o apoio da lombar e trava o quadril.', 'Segure a barra ou corda e abra o tronco para trás até alongar bem o abdômen.', 'Enrole a coluna levando o peito em direção à pelve (formato “C”), sem mexer o quadril. Volte controlando até o alongamento.'],
+      cue: 'De costas para a polia a tensão fica maior no alongamento. Quando fizer 12 reps nas 3 séries, aumente a carga.',
+      v: [['0ShG8aVIvms', 1245, 'Testei 30 exercícios · Puxada de costas (face-away)', JER], ['0ShG8aVIvms', 1196, 'Testei 30 exercícios · Abdominal na puxada', JER]],
+      mw: [['cable-rope-kneeling-crunch', 'Abdominal na polia ajoelhado (similar)']] }
+  ];
+
   const DAYS = [
     { id: 'seg', short: 'SEG', split: 'UPPER', color: '--p-white', title: 'Upper — Superior', badge: 'SEGUNDA-FEIRA', sub: 'Treino de superiores de 1 ano do Jeff · remada inspirada no Jeremy Ethier no lugar da Pendlay',
       ex: [
@@ -397,8 +414,8 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
           v: [['928aRhhPP8I', 706, 'Treino de 1 ano · Rosca Bayesian', JEFF], ['GNO4OtYoCYk', 628, 'Ranking de bíceps · Bayesian curl', JEFF]],
           mw: [['cable-single-arm-bayesian-curl', 'Bayesian'], ['cable-bar-curl', 'Rosca na polia']] }
       ] },
-    { id: 'ter', short: 'TER', split: 'LOWER', color: '--p-red', title: 'Lower — Inferior', badge: 'TERÇA-FEIRA', sub: 'Treino de pernas de 1 ano do Jeff · posterior primeiro',
-      ex: legDay('ter', false) },
+    { id: 'ter', short: 'TER', split: 'LOWER', color: '--p-red', title: 'Lower — Inferior', badge: 'TERÇA-FEIRA', sub: 'Treino de pernas de 1 ano do Jeff · posterior primeiro · + abdômen do Jeremy',
+      ex: [...legDay('ter', false), ...absPair('ter', 7)] },
     { id: 'qua', short: 'QUA', split: 'PUSH', color: '--p-yellow', title: 'Push — Empurrar', badge: 'QUARTA-FEIRA', sub: 'Peito, ombros e tríceps · o Jeff não mostrou o push do experimento; lateral com halteres como ele contou',
       ex: [
         { id: 'qua-1', name: 'Supino Reto com Barra ou Máquina', sets: 3, reps: '8–10', rest: '3 min', restS: 180,
@@ -438,7 +455,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
           v: [['OpRMRhr0Ycc', 545, 'Ranking de tríceps · Kickback na polia', JEFF]],
           mw: [['cable-tricep-kickback', 'Kickback na polia']] }
       ] },
-    { id: 'qui', short: 'QUI', split: 'PULL', color: '--p-green', title: 'Pull — Puxar', badge: 'QUINTA-FEIRA', sub: 'Costas, posterior de ombro e bíceps · o Jeff não mostrou o pull do experimento; Scott e martelo como ele contou',
+    { id: 'qui', short: 'QUI', split: 'PULL', color: '--p-green', title: 'Pull — Puxar', badge: 'QUINTA-FEIRA', sub: 'Costas, posterior de ombro e bíceps · o Jeff não mostrou o pull do experimento; Scott e martelo como ele contou · + abdômen do Jeremy',
       ex: [
         { id: 'qui-1', name: 'Puxada Alta Pegada Neutra', sets: 3, reps: '8–10', rest: '2 min', restS: 120,
           mp: 'Latíssimo do dorso', ms: 'Bíceps, braquial, redondo maior',
@@ -481,7 +498,8 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
           steps: ['Halteres com pegada neutra (palmas para dentro), cotovelos colados ao tronco.', 'Suba sem balançar o tronco.', 'Desça controlado até estender o cotovelo.'],
           cue: 'No experimento, o Jeff fez Scott e martelo no pull, até a falha.',
           v: [['GNO4OtYoCYk', 786, 'Ranking de bíceps · Rosca martelo', JEFF], ['928aRhhPP8I', 706, 'Treino de 1 ano · Bíceps (upper e pull)', JEFF]],
-          mw: [['dumbbell-hammer-curl', 'Rosca martelo']] }
+          mw: [['dumbbell-hammer-curl', 'Rosca martelo']] },
+        ...absPair('qui', 8)
       ] },
     { id: 'sex', short: 'SEX', split: 'LEGS', color: '--p-iron', title: 'Legs — Pernas', badge: 'SEXTA-FEIRA', sub: 'Repete o treino de pernas de terça · abdutora com tronco inclinado para variar o ângulo',
       ex: legDay('sex', true) }
@@ -524,7 +542,9 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
     'hanging-knee-raises': ['male-bodyweight-hanging-knee-raises-front.mp4', 'male-bodyweight-hanging-knee-raises-side.mp4'],
     'laying-leg-raises': ['male-Bodyweight-laying-leg-raises-front.mp4', 'male-Bodyweight-laying-leg-raises-side.mp4'],
     'dumbbell-lateral-raise': ['male-Dumbbells-dumbbell-lateral-raise-front.mp4', 'male-Dumbbells-dumbbell-lateral-raise-side.mp4'],
-    'dumbbell-hammer-curl': ['male-Dumbbells-dumbbell-hammer-curl-front.mp4', 'male-Dumbbells-dumbbell-hammer-curl-side.mp4']
+    'dumbbell-hammer-curl': ['male-Dumbbells-dumbbell-hammer-curl-front.mp4', 'male-Dumbbells-dumbbell-hammer-curl-side.mp4'],
+    'reverse-crunch': ['male-Bodyweight-reverse-crunch-front.mp4', 'male-Bodyweight-reverse-crunch-side.mp4'],
+    'cable-rope-kneeling-crunch': ['male-Cables-cable-rope-kneeling-crunch-front.mp4', 'male-Cables-cable-rope-kneeling-crunch-side.mp4']
   };
   const MW_VIDEO = (f) => `https://musclewiki.com/api-next/videos/${f}`;
   // Compostos pesados com peso livre: última série a RPE 9–9,5 em vez de falha
@@ -546,6 +566,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
     'fGm-ef-4PVk@649': 669, 'SgyUoY0IZ7A@100': 163, 'GNO4OtYoCYk@786': 855,
     // Treino de 1 ano: superiores e pernas
     '928aRhhPP8I@31': 164, '928aRhhPP8I@164': 253, '928aRhhPP8I@253': 414, '928aRhhPP8I@414': 556, '928aRhhPP8I@556': 657, '928aRhhPP8I@657': 706, '928aRhhPP8I@706': 751,
+    '0ShG8aVIvms@836': 877, '0ShG8aVIvms@749': 836, '0ShG8aVIvms@1245': 1287, '0ShG8aVIvms@1196': 1245,
     'hRZ5MM6gmlE@16': 150, 'hRZ5MM6gmlE@150': 302, 'hRZ5MM6gmlE@302': 403, 'hRZ5MM6gmlE@403': 549, 'hRZ5MM6gmlE@549': 651, 'hRZ5MM6gmlE@651': 695
   };
 
@@ -603,6 +624,8 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
     ['RDL', 'Levantamento terra romeno: dobradiça de quadril com os joelhos levemente flexionados.'],
     ['Reto femoral', 'Parte do quadríceps que cruza quadril e joelho. Trabalha mais na extensora com encosto reclinado.'],
     ['Sartório', 'Músculo longo e fino da coxa. Segundo o Jeff, cresce mais na mesa flexora.'],
+    ['Garhammer raise', 'Quadril para fora da ponta do banco; as pernas descem até alongar o abdômen e sobem enrolando a pelve.'],
+    ['De costas para a polia (face-away)', 'Ficar virado para o lado oposto ao cabo, para a tensão ser maior com o músculo alongado.'],
     ['S1, S2, S3', 'Série 1, 2, 3. O campo cinza mostra o que você fez da última vez.'],
     ['MuscleWiki / Vídeo inspiração', 'MuscleWiki mostra a execução. O vídeo inspiração toca só o trecho do exercício no vídeo do Jeff ou do Jeremy.']
   ];
@@ -779,7 +802,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
       return `<article class="ex${complete ? ' complete' : ''}" data-ex="${e.id}">
         <div class="ex-head"><span class="ex-n">${i + 1}</span>
           <div><h3 class="ex-title">${esc(e.name)}${e.by ? `<span class="by">Inspirado em ${esc(e.by)}</span>` : ''}</h3>
-            <div class="meta"><span class="pill"><b>${e.sets}</b> × ${esc(e.reps)} reps</span><span class="pill">Descanso ${esc(e.rest)}</span></div></div></div>
+            <div class="meta"><span class="pill"><b>${e.sets}</b> × ${esc(e.reps)} reps</span><span class="pill">Descanso ${esc(e.rest)}</span>${e.extra ? '<span class="pill">Extra · fora do treino do Jeff</span>' : ''}</div></div></div>
         <p class="cue">${esc(e.cue)}</p>
         <div class="sets">${rows}</div>
         <div class="last">${lastTxt}</div>
@@ -796,7 +819,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
   function sources(e) {
     const mw = e.mw.map(([slug, label]) => ({ kind: 'mw', slug, label, files: MWV[slug] || [] }));
     const yt = e.v.map(([id, t, label, by]) => ({ kind: 'yt', id, t, end: END[`${id}@${t}`] || 0, label, by }));
-    return mw.concat(yt);
+    return e.ytFirst ? yt.concat(mw) : mw.concat(yt);
   }
   const range = (s) => `${fmtT(s.t)}${s.end ? `–${fmtT(s.end)}` : ''}`;
 
@@ -835,8 +858,9 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
     const mwTabs = src.map((s, i) => (s.kind === 'mw' ? tab(s, i) : '')).join('');
     const ytTabs = src.map((s, i) => (s.kind === 'yt' ? tab(s, i) : '')).join('');
     const ytBy = [...new Set(e.v.map((v) => v[3]))].join(' e ');
-    return `<div class="vgroup"><span class="lbl">Execução · MuscleWiki</span><div class="vtabs" role="tablist">${mwTabs}</div></div>
-      ${ytTabs ? `<div class="vgroup"><span class="lbl">Vídeo inspiração YouTube · treino do ${esc(ytBy)}</span><div class="vtabs" role="tablist">${ytTabs}</div></div>` : ''}
+    const mwGroup = mwTabs ? `<div class="vgroup"><span class="lbl">${e.ytFirst ? 'MuscleWiki · exercício parecido' : 'Execução · MuscleWiki'}</span><div class="vtabs" role="tablist">${mwTabs}</div></div>` : '';
+    const ytGroup = ytTabs ? `<div class="vgroup"><span class="lbl">${e.ytFirst ? `Execução · vídeo do ${esc(ytBy)}` : `Vídeo inspiração YouTube · treino do ${esc(ytBy)}`}</span><div class="vtabs" role="tablist">${ytTabs}</div></div>` : '';
+    return `${e.ytFirst ? ytGroup + mwGroup : mwGroup + ytGroup}
       ${srcPlayerHtml(e, cur)}
       ${EMBED ? '' : '<p class="vnote">O claude.ai não toca vídeos de outros sites aqui dentro; o botão abre o MuscleWiki ou o YouTube no trecho do exercício.</p>'}
       <div class="muscles"><div><span class="lbl">Músculo primário</span><strong>${esc(e.mp)}</strong></div><div><span class="lbl">Secundários</span><strong>${esc(e.ms)}</strong></div></div>
