@@ -154,12 +154,39 @@ a.player .pl-foot { font-size: 12px; opacity: .75; }
 .rules { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
 .rules-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 .rules-head h2 { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: 16px; letter-spacing: .1em; text-transform: uppercase; }
-.rules-list { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.rules-list { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; }
 .rules-list li { background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 11px; font-size: 13px; min-width: 0; }
 .rules-list li b.t { display: block; font-family: var(--font-display); font-size: 15px; letter-spacing: .03em; margin-bottom: 2px; }
 .rules-list li:nth-child(1) b.t { color: var(--ink); }
 .rules-list li:nth-child(2) b.t { color: var(--accent); }
 .rules-list li:nth-child(3) b.t { color: var(--ok); }
+.rules-list li:nth-child(4) b.t { color: var(--p-yellow); }
+.rules-list em { font-style: normal; color: var(--muted); font-weight: 600; }
+
+/* Legenda e estudos */
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); }
+.panel > summary { list-style: none; cursor: pointer; padding: 13px 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; font-family: var(--font-display); font-weight: 700; font-size: 16px; letter-spacing: .1em; text-transform: uppercase; }
+.panel > summary::-webkit-details-marker { display: none; }
+.panel > summary::after { content: "+"; font-size: 22px; line-height: 1; color: var(--muted); }
+.panel[open] > summary::after { content: "−"; }
+.gloss { margin: 0; padding: 0 14px 14px; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 8px; }
+.gloss div { background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; min-width: 0; }
+.gloss dt { font-weight: 700; font-size: 13px; }
+.gloss dd { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+.refs-intro { padding: 0 14px 10px; font-size: 13px; color: var(--muted); max-width: 65ch; }
+.refs { margin: 0; padding: 0 14px 14px; list-style: none; display: flex; flex-direction: column; gap: 8px; counter-reset: r; }
+.refs li { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 8px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 11px; font-size: 13px; scroll-margin-top: 90px; }
+.refs li::before { counter-increment: r; content: counter(r); width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--line); display: grid; place-items: center; font-weight: 700; font-size: 12px; background: var(--surface); }
+.refs li.flash { outline: 2px solid var(--accent); }
+.refs .r-cite { font-weight: 600; }
+.refs .r-title { font-style: italic; }
+.refs .r-take { color: var(--muted); margin-top: 3px; }
+.refs .r-meta { margin-top: 4px; display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 12px; color: var(--muted); }
+.refs a, .ex-refs a { color: var(--ink); font-weight: 600; text-underline-offset: 2px; }
+.ex-refs { display: flex; flex-direction: column; gap: 6px; }
+.ex-refs ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.ex-refs li { font-size: 13px; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; }
+.ex-refs .rn { font-size: 11px; font-weight: 700; border: 1px solid var(--line); border-radius: 999px; padding: 1px 7px; height: fit-content; background: var(--surface-2); color: var(--ink); text-decoration: none; }
 .rpe { display: block; font-family: var(--font-body); font-size: 9px; font-weight: 700; letter-spacing: .02em; color: var(--accent); line-height: 1.1; white-space: nowrap; }
 .vgroup { display: flex; flex-direction: column; gap: 6px; }
 .player video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #fff; }
@@ -168,6 +195,16 @@ a.player .pl-foot { font-size: 12px; opacity: .75; }
 .mw-views button[aria-pressed="true"] { background: #fff; color: #101318; box-shadow: 0 0 0 1px rgba(16,19,24,.4); }
 .mw-credit { position: absolute; left: 8px; bottom: 8px; z-index: 2; font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 999px; background: rgba(16,19,24,.7); color: #fff; text-decoration: none; }
 @media (max-width: 640px) { .rules-list { grid-template-columns: 1fr; } }
+
+/* Celular: dias fixos no topo ao rolar, progresso em linha */
+.days { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 15; background: var(--bg); padding-block: 8px; margin-block: -8px; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 16; background: var(--bg); }
+@media (max-width: 560px) {
+  .progress { width: 100%; flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; }
+  .bar { flex: 1; width: auto; }
+  .top-actions { flex-wrap: wrap; }
+  .dayhead h2 { font-size: 28px; }
+}
 
 .foot { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: center; color: var(--muted); font-size: 12px; }
 .danger { border-color: color-mix(in srgb, var(--accent) 50%, var(--line)); color: var(--accent); background: transparent; }
@@ -205,6 +242,8 @@ a.player .pl-foot { font-size: 12px; opacity: .75; }
     </div>
     <div class="top-actions">
       <span class="sync" id="sync"></span>
+      <button class="chip-btn" type="button" data-open="glossary">Legenda</button>
+      <button class="chip-btn" type="button" data-open="studies">Estudos</button>
       <button class="chip-btn" id="wake" type="button" aria-pressed="false" title="Mantém a tela acesa durante o treino">Tela acesa</button>
     </div>
   </header>
@@ -213,19 +252,32 @@ a.player .pl-foot { font-size: 12px; opacity: .75; }
 
   <section class="rules" aria-labelledby="rules-title">
     <div class="rules-head">
-      <h2 id="rules-title">Regras de intensidade (RPE) e execução</h2>
+      <h2 id="rules-title">Regras do experimento de 1 ano</h2>
       <button type="button" class="chip-btn" id="rules-toggle" aria-expanded="true" aria-controls="rules-list">Ocultar</button>
     </div>
     <ol class="rules-list" id="rules-list">
-      <li><b class="t">1. Séries iniciais</b>Pare com <strong>1 a 2 reps na reserva (RPE 8–9)</strong>, com controle técnico rigoroso.</li>
-      <li><b class="t">2. Última série</b>Vá até a <strong>falha concêntrica (RPE 10)</strong> em máquinas, polias e isoladores; <strong>0–1 rep na reserva (RPE 9–9,5)</strong> em compostos pesados livres.</li>
-      <li><b class="t">3. Cadência e amplitude</b>Descida controlada (<strong>2–3s</strong>), enfatizando o <strong>ponto de maior alongamento</strong> do músculo.</li>
+      <li><b class="t">1. Séries iniciais</b>Deixe <strong>1 a 2 reps na reserva (RPE 8–9)</strong>. Assim você chega inteiro na última série.</li>
+      <li><b class="t">2. Última série</b><strong>Até a falha (RPE 10)</strong>, como o Jeff fez em quase tudo, inclusive supino e barra fixa (com pinos de segurança). <em>Adaptação desta ficha:</em> RDL e compostos livres sem segurança param a <strong>0–1 RIR</strong>.</li>
+      <li><b class="t">3. Progressão</b><strong>Sobrecarga progressiva:</strong> some 1 rep ou um pouco de carga de uma semana para outra, sempre com a mesma técnica.</li>
+      <li><b class="t">4. Deload</b>A cada <strong>~2 meses</strong>, faça uma semana com a carga reduzida para recuperar.</li>
+      <li><b class="t">5. Execução</b>Descida controlada e <strong>sem quicar</strong>, amplitude completa com ênfase no <strong>alongamento</strong>. Use <strong>straps ou magnésio</strong> em barra fixa, remadas e RDL.</li>
     </ol>
   </section>
 
   <section class="dayhead" id="dayhead"></section>
 
   <main class="list" id="list"></main>
+
+  <details class="panel" id="glossary">
+    <summary><span>Legenda dos termos</span></summary>
+    <dl class="gloss" id="gloss-list"></dl>
+  </details>
+
+  <details class="panel" id="studies">
+    <summary><span>Estudos citados pelo Jeff</span></summary>
+    <div class="refs-intro">Links tirados da descrição dos vídeos de treino de 1 ano do Jeff Nippard (superiores e pernas). Os resumos dizem o que o Jeff conclui de cada estudo.</div>
+    <ol class="refs" id="refs-list"></ol>
+  </details>
 
   <footer class="foot">
     <span id="foot-note"></span>
@@ -347,7 +399,7 @@ a.player .pl-foot { font-size: 12px; opacity: .75; }
       ] },
     { id: 'ter', short: 'TER', split: 'LOWER', color: '--p-red', title: 'Lower — Inferior', badge: 'TERÇA-FEIRA', sub: 'Treino de pernas de 1 ano do Jeff · posterior primeiro',
       ex: legDay('ter', false) },
-    { id: 'qua', short: 'QUA', split: 'PUSH', color: '--p-yellow', title: 'Push — Empurrar', badge: 'QUARTA-FEIRA', sub: 'Peito, ombros e tríceps',
+    { id: 'qua', short: 'QUA', split: 'PUSH', color: '--p-yellow', title: 'Push — Empurrar', badge: 'QUARTA-FEIRA', sub: 'Peito, ombros e tríceps · o Jeff não mostrou o push do experimento; lateral com halteres como ele contou',
       ex: [
         { id: 'qua-1', name: 'Supino Reto com Barra ou Máquina', sets: 3, reps: '8–10', rest: '3 min', restS: 180,
           mp: 'Peitoral maior (esternal)', ms: 'Deltoide anterior, tríceps',
@@ -370,7 +422,7 @@ a.player .pl-foot { font-size: 12px; opacity: .75; }
         { id: 'qua-4', name: 'Elevação Lateral com Halteres', sets: 3, reps: '10–12', rest: '60s', restS: 60,
           mp: 'Deltoide lateral', ms: 'Supraespinal',
           steps: ['Em pé, halteres ao lado do corpo e leve inclinação do tronco à frente.', 'Leve os braços para fora, não para cima, até a linha do ombro sem encolher o trapézio.', 'Controle a descida por 2–3s.'],
-          cue: 'No experimento de 1 ano o Jeff fez polia no upper e halteres no push. Estudo de 2024: crescimento parecido entre os dois.',
+          cue: 'No experimento de 1 ano o Jeff fez polia no upper e halteres no push. Halteres e polia deram crescimento parecido (Larsen et al., 2025).',
           v: [['SgyUoY0IZ7A', 100, 'Ranking de ombros · Elevação lateral com halteres', JEFF], ['928aRhhPP8I', 414, 'Treino de 1 ano · Elevação lateral', JEFF]],
           mw: [['dumbbell-lateral-raise', 'Elevação lateral halteres']] },
         { id: 'qua-5', name: 'Tríceps Francês na Polia', sets: 3, reps: '10–12', rest: '60s', restS: 60,
@@ -386,7 +438,7 @@ a.player .pl-foot { font-size: 12px; opacity: .75; }
           v: [['OpRMRhr0Ycc', 545, 'Ranking de tríceps · Kickback na polia', JEFF]],
           mw: [['cable-tricep-kickback', 'Kickback na polia']] }
       ] },
-    { id: 'qui', short: 'QUI', split: 'PULL', color: '--p-green', title: 'Pull — Puxar', badge: 'QUINTA-FEIRA', sub: 'Costas, posterior de ombro e bíceps',
+    { id: 'qui', short: 'QUI', split: 'PULL', color: '--p-green', title: 'Pull — Puxar', badge: 'QUINTA-FEIRA', sub: 'Costas, posterior de ombro e bíceps · o Jeff não mostrou o pull do experimento; Scott e martelo como ele contou',
       ex: [
         { id: 'qui-1', name: 'Puxada Alta Pegada Neutra', sets: 3, reps: '8–10', rest: '2 min', restS: 120,
           mp: 'Latíssimo do dorso', ms: 'Bíceps, braquial, redondo maior',
@@ -496,6 +548,64 @@ a.player .pl-foot { font-size: 12px; opacity: .75; }
     '928aRhhPP8I@31': 164, '928aRhhPP8I@164': 253, '928aRhhPP8I@253': 414, '928aRhhPP8I@414': 556, '928aRhhPP8I@556': 657, '928aRhhPP8I@657': 706, '928aRhhPP8I@706': 751,
     'hRZ5MM6gmlE@16': 150, 'hRZ5MM6gmlE@150': 302, 'hRZ5MM6gmlE@302': 403, 'hRZ5MM6gmlE@403': 549, 'hRZ5MM6gmlE@549': 651, 'hRZ5MM6gmlE@651': 695
   };
+
+  // Estudos linkados pelo Jeff nas descrições dos vídeos de 1 ano (928aRhhPP8I e hRZ5MM6gmlE),
+  // mais o do tríceps, que ele cita no vídeo sem link. Metadados conferidos no PubMed/Crossref.
+  const REFS = [
+    { cite: 'Maeo et al., 2021', title: 'Greater hamstrings muscle hypertrophy but similar damage protection after training at long versus short muscle lengths', src: 'Med Sci Sports Exerc 53(4):825–837', url: 'https://pubmed.ncbi.nlm.nih.gov/33009197/', link: 'PubMed',
+      take: 'Flexora sentada x deitada: a sentada gerou mais crescimento dos posteriores (o Jeff fala em ~1,6×). Segundo ele, o sartório cresceu mais na deitada.' },
+    { cite: 'Kassiano et al., 2022', title: 'Does varying resistance exercises promote superior muscle hypertrophy and strength gains? A systematic review', src: 'J Strength Cond Res 36(6):1753–1762', url: 'https://pubmed.ncbi.nlm.nih.gov/35438660/', link: 'PubMed',
+      take: 'Segundo o Jeff, variar exercícios tende a desenvolver o músculo de forma mais proporcional. É o motivo de ele alternar mesa e cadeira flexora.' },
+    { cite: 'Zabaleta-Korta et al., 2021', title: 'The role of exercise selection in regional muscle hypertrophy: a randomized controlled trial', src: 'J Sports Sci 39(20):2298–2304', url: 'https://doi.org/10.1080/02640414.2021.1929736', link: 'DOI',
+      take: 'Agachamento no Smith x cadeira extensora: segundo o Jeff, o reto femoral só cresceu com a extensora.' },
+    { cite: 'Larsen et al., 2025', title: 'The effects of hip flexion angle on quadriceps femoris muscle hypertrophy in the leg extension exercise', src: 'J Sports Sci 43(2):210–221', url: 'https://pubmed.ncbi.nlm.nih.gov/39699974/', link: 'PubMed',
+      take: 'Encosto reclinado na extensora (quadril mais aberto) favoreceu o crescimento do reto femoral.' },
+    { cite: 'Kassiano et al., 2023', title: 'Greater gastrocnemius muscle hypertrophy after partial range of motion training performed at long muscle lengths', src: 'J Strength Cond Res 37(9):1746–1753', url: 'https://pubmed.ncbi.nlm.nih.gov/37015016/', link: 'PubMed',
+      take: 'Panturrilha: trabalhar na parte alongada (embaixo) deu mais crescimento do gastrocnêmio.' },
+    { cite: 'Larsen et al., 2025', title: 'Resistance training beyond momentary failure: the effects of past-failure partials on muscle hypertrophy in the gastrocnemius', src: 'Front Psychol 16:1494323', url: 'https://doi.org/10.3389/fpsyg.2025.1494323', link: 'DOI',
+      take: 'Parciais depois da falha na panturrilha. Entra no “pacote” de evidências que o Jeff usa para defender o alongamento profundo.' },
+    { cite: 'Kinoshita et al., 2023', title: 'Triceps surae muscle hypertrophy is greater after standing versus seated calf-raise training', src: 'Front Physiol 14:1272106', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10753835/', link: 'PMC',
+      take: 'Panturrilha em pé (perna estendida) gerou mais crescimento que sentado. Por isso a ficha usa panturrilha em pé nos dois dias.' },
+    { cite: 'Chaves et al., 2020', title: 'Effects of horizontal and incline bench press on neuromuscular adaptations in untrained young men', src: 'Int J Exerc Sci 13(6):859–872', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7449336/', link: 'PMC',
+      take: 'Segundo o Jeff, o supino inclinado cresceu o peitoral médio e inferior tanto quanto o reto, e o superior mais.' },
+    { cite: 'Larsen et al., 2025', title: 'Dumbbell versus cable lateral raises for lateral deltoid hypertrophy: an experimental study', src: 'Front Physiol 16:1611468 (pré-print de dez/2024)', url: 'https://doi.org/10.3389/fphys.2025.1611468', link: 'DOI',
+      take: 'Elevação lateral com halteres x polia: crescimento parecido do deltoide lateral.' },
+    { cite: 'Maeo et al., 2023', title: 'Triceps brachii hypertrophy is substantially greater after elbow extension training performed in the overhead versus neutral arm position', src: 'Eur J Sport Sci 23(7):1240–1250', url: 'https://pubmed.ncbi.nlm.nih.gov/35819335/', link: 'PubMed',
+      take: 'Tríceps acima da cabeça x na polia (pushdown): ~40% mais crescimento no total, segundo o Jeff. Ele cita no vídeo, sem link na descrição.' },
+    { cite: 'Attarieh et al., 2025', title: 'Comparison between shoulder flexed and extended positions in elbow flexion resistance training on regional hypertrophy and maximum strength: preacher versus Bayesian cable curls', src: 'Eur J Sport Sci 25(4):e12279', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC11906226/', link: 'PMC',
+      take: 'Scott x Bayesian: segundo o Jeff, tendência a favor da Bayesian, mas sem diferença estatisticamente significativa.' },
+    { cite: 'Hinson et al., 2025', title: 'Mixing up muscle lengths: the effects of training at different muscle lengths in the elbow flexors', src: 'SportRxiv (pré-print)', url: 'https://doi.org/10.51224/SRXIV.486', link: 'DOI',
+      take: 'Um dos estudos novos de bíceps que o Jeff menciona no vídeo de superiores.' },
+    { cite: 'Estudo de bíceps (ResearchGate)', title: 'Terceiro link de bíceps da descrição do vídeo; não consegui confirmar o título', src: 'ResearchGate 388004281', url: 'https://www.researchgate.net/publication/388004281', link: 'ResearchGate',
+      take: 'Mantido aqui só como link original do Jeff.' }
+  ];
+  // Estudos por exercício (índice no REFS + 1). Pernas valem para terça e sexta.
+  const EX_REFS = {
+    'seg-1': [8], 'seg-4': [9], 'seg-6': [10], 'seg-7': [11, 12, 13], 'qua-4': [9], 'qui-6': [11],
+    'leg-1': [1, 2], 'leg-4': [3, 4], 'leg-6': [5, 6, 7]
+  };
+  const refsFor = (id) => EX_REFS[id] || EX_REFS[id.replace(/^(ter|sex)-/, 'leg-')] || [];
+
+  const GLOSS = [
+    ['RPE', 'Esforço de 1 a 10. RPE 10 = falha; RPE 9 = sobrou 1 rep; RPE 8 = sobraram 2.'],
+    ['RIR', 'Reps na reserva: quantas reps ainda dariam. 0 RIR = falha; 0–1 RIR = parar na falha ou 1 antes.'],
+    ['Falha', 'Quando não dá para completar a subida de mais uma repetição com boa técnica.'],
+    ['FALHA / 0–1 RIR na série', 'Etiqueta na última série de cada exercício: o alvo de esforço dela.'],
+    ['Parciais alongadas', 'Depois da falha, continuar com repetições curtas na parte em que o músculo está alongado.'],
+    ['Excêntrica (negativa)', 'A fase de descida, quando o músculo alonga sob carga.'],
+    ['Sobrecarga progressiva', 'Aumentar aos poucos a carga ou as reps de uma semana para outra.'],
+    ['Deload', 'Semana com carga reduzida para recuperar. O Jeff sugere uma a cada ~2 meses.'],
+    ['Pegada neutra / pronada', 'Neutra: palmas viradas uma para a outra. Pronada: palmas para baixo/para frente.'],
+    ['Déficit', 'Subir numa anilha para aumentar a amplitude (ex.: Pendlay com déficit).'],
+    ['Straps', 'Faixas que prendem a mão na barra para a pegada não limitar as costas ou o RDL.'],
+    ['Bayesian', 'Rosca na polia com o braço atrás do tronco, com o bíceps alongado.'],
+    ['Pendular', 'Máquina de agachamento com apoio nas costas e trajetória em arco.'],
+    ['RDL', 'Levantamento terra romeno: dobradiça de quadril com os joelhos levemente flexionados.'],
+    ['Reto femoral', 'Parte do quadríceps que cruza quadril e joelho. Trabalha mais na extensora com encosto reclinado.'],
+    ['Sartório', 'Músculo longo e fino da coxa. Segundo o Jeff, cresce mais na mesa flexora.'],
+    ['S1, S2, S3', 'Série 1, 2, 3. O campo cinza mostra o que você fez da última vez.'],
+    ['MuscleWiki / Vídeo inspiração', 'MuscleWiki mostra a execução. O vídeo inspiração toca só o trecho do exercício no vídeo do Jeff ou do Jeremy.']
+  ];
 
   // ---------- helpers ----------
   const $ = (s, r = document) => r.querySelector(s);
@@ -657,8 +767,8 @@ a.player .pl-foot { font-size: 12px; opacity: .75; }
         const p = last && last.sets[k] ? last.sets[k] : {};
         return `<div class="set${v.done ? ' done' : ''}" data-k="${k}">
           <span class="set-l">S${k + 1}${k === e.sets - 1 ? `<span class="rpe" title="${FREE.has(e.id) ? 'Última série: RPE 9–9,5 (0–1 rep na reserva)' : 'Última série: RPE 10 (falha concêntrica)'}">${FREE.has(e.id) ? '0–1 RIR' : 'FALHA'}</span>` : ''}</span>
-          <label class="field"><input id="${e.id}-kg-${k}" inputmode="decimal" autocomplete="off" aria-label="Carga série ${k + 1}" data-f="kg" value="${esc(v.kg || '')}" placeholder="${esc(p.kg || '')}"><span>kg</span></label>
-          <label class="field"><input id="${e.id}-rp-${k}" inputmode="numeric" autocomplete="off" aria-label="Repetições série ${k + 1}" data-f="reps" value="${esc(v.reps || '')}" placeholder="${esc(p.reps || '')}"><span>reps</span></label>
+          <label class="field"><input id="${e.id}-kg-${k}" inputmode="decimal" enterkeyhint="next" autocomplete="off" aria-label="Carga série ${k + 1}" data-f="kg" value="${esc(v.kg || '')}" placeholder="${esc(p.kg || '')}"><span>kg</span></label>
+          <label class="field"><input id="${e.id}-rp-${k}" inputmode="numeric" enterkeyhint="next" autocomplete="off" aria-label="Repetições série ${k + 1}" data-f="reps" value="${esc(v.reps || '')}" placeholder="${esc(p.reps || '')}"><span>reps</span></label>
           <button type="button" class="tick" data-act="done" aria-pressed="${!!v.done}" aria-label="Marcar série ${k + 1} como feita">${ICON_CHECK}</button>
         </div>`;
       }).join('');
@@ -731,6 +841,10 @@ a.player .pl-foot { font-size: 12px; opacity: .75; }
       ${EMBED ? '' : '<p class="vnote">O claude.ai não toca vídeos de outros sites aqui dentro; o botão abre o MuscleWiki ou o YouTube no trecho do exercício.</p>'}
       <div class="muscles"><div><span class="lbl">Músculo primário</span><strong>${esc(e.mp)}</strong></div><div><span class="lbl">Secundários</span><strong>${esc(e.ms)}</strong></div></div>
       <div><span class="lbl">Passo a passo</span><ol class="steps">${e.steps.map((st) => `<li><span>${esc(st)}</span></li>`).join('')}</ol></div>
+      ${refsFor(e.id).length ? `<div class="ex-refs"><span class="lbl">Estudos citados pelo Jeff</span><ul>${refsFor(e.id).map((n) => {
+        const r = REFS[n - 1];
+        return `<li><a class="rn" href="#ref-${n}" data-ref="${n}">${n}</a><span>${esc(r.cite)}: ${esc(r.take)} <a href="${r.url}" target="_blank" rel="noopener noreferrer">${esc(r.link)}</a></span></li>`;
+      }).join('')}</ul></div>` : ''}
       <div class="links">${e.mw.map(([slug, lbl]) => `<a class="btn" href="${mwUrl(slug)}" target="_blank" rel="noopener noreferrer">MuscleWiki · ${esc(lbl)} ${ICON_EXT}</a>`).join('')}
         ${cur.kind === 'yt' ? `<a class="btn" href="${ytWatch(cur.id, cur.t)}" target="_blank" rel="noopener noreferrer">Abrir no YouTube ${ICON_EXT}</a>` : ''}
         ${!e.v.length ? `<a class="btn" href="${ytSearch(e.yt || e.name)}" target="_blank" rel="noopener noreferrer">Buscar no YouTube ${ICON_EXT}</a>` : ''}</div>`;
@@ -782,6 +896,37 @@ a.player .pl-foot { font-size: 12px; opacity: .75; }
       mwView[e.id] = +b.dataset.v;
       card.querySelector('[data-guide]').innerHTML = guideHtml(e);
     }
+  });
+
+  // ---------- legenda e estudos ----------
+  $('#gloss-list').innerHTML = GLOSS.map(([t, d]) => `<div><dt>${esc(t)}</dt><dd>${esc(d)}</dd></div>`).join('');
+  $('#refs-list').innerHTML = REFS.map((r, i) => `<li id="ref-${i + 1}"><div>
+      <div><span class="r-cite">${esc(r.cite)}.</span> <span class="r-title">${esc(r.title)}.</span></div>
+      <div class="r-take">${esc(r.take)}</div>
+      <div class="r-meta"><span>${esc(r.src)}</span><a href="${r.url}" target="_blank" rel="noopener noreferrer">${esc(r.link)}</a></div>
+    </div></li>`).join('');
+
+  function openPanel(id, focusEl) {
+    const d = document.getElementById(id); if (!d) return;
+    d.open = true;
+    const target = focusEl || d;
+    target.scrollIntoView({ behavior: 'smooth', block: focusEl ? 'center' : 'start' });
+    if (focusEl) { focusEl.classList.add('flash'); setTimeout(() => focusEl.classList.remove('flash'), 1600); }
+  }
+  document.addEventListener('click', (ev) => {
+    const op = ev.target.closest('[data-open]');
+    if (op) { openPanel(op.dataset.open); return; }
+    const rf = ev.target.closest('[data-ref]');
+    if (rf) { ev.preventDefault(); openPanel('studies', document.getElementById(`ref-${rf.dataset.ref}`)); }
+  });
+
+  // Enter no teclado do celular pula para o próximo campo
+  $('#list').addEventListener('keydown', (ev) => {
+    if (ev.key !== 'Enter' || !ev.target.matches('input[data-f]')) return;
+    ev.preventDefault();
+    const all = [...$('#list').querySelectorAll('input[data-f]')];
+    const next = all[all.indexOf(ev.target) + 1];
+    if (next) next.focus(); else ev.target.blur();
   });
 
   // painel de regras (lembra se ficou oculto)
